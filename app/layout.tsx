@@ -39,6 +39,17 @@ export default function RootLayout({
       className={`${inter.variable} ${jetbrainsMono.variable} dark antialiased`}
     >
       <body className="min-h-screen bg-[#050505] text-[#EDEDED] font-sans selection:bg-white/20 selection:text-white">
+        {/* Pre-warm latin-ext (Romanian diacritics) font subsets on mount so first RU→RO switch never reflows */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none fixed -top-20 left-0 select-none opacity-0"
+        >
+          <span className="font-sans font-normal">ăâîșțĂÂÎȘȚ</span>
+          <span className="font-sans font-medium">ăâîșțĂÂÎȘȚ</span>
+          <span className="font-sans font-semibold">ăâîșțĂÂÎȘȚ</span>
+          <span className="font-mono font-normal">ăâîșțĂÂÎȘȚ</span>
+          <span className="font-mono font-medium">ăâîșțĂÂÎȘȚ</span>
+        </span>
         {children}
       </body>
     </html>

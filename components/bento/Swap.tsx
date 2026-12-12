@@ -1,9 +1,18 @@
 "use client";
 
-import { ReactNode, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+} from "react";
+import { animate, AnimatePresence, motion, useMotionValue } from "framer-motion";
 
 const EASE = [0.4, 0, 0.2, 1] as const;
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface SwapProps {
   /** Change this value (e.g. the language) to trigger a smooth swap. */
@@ -18,32 +27,84 @@ interface InternalSwapProps extends SwapProps {
 
 /**
  * Cross-fades its content (with a soft blur) whenever `swapKey` changes and
- * smoothly animates the container size without ever clipping margins or descenders.
+ * smoothly animates the container size from frame 0 via MotionValue (zero jump on first switch).
  */
 function Swap({ swapKey, children, className = "", axis }: InternalSwapProps) {
   const measureRef = useRef<HTMLDivElement | HTMLSpanElement | null>(null);
-  const [size, setSize] = useState<number | null>(null);
+  const sizeMV = useMotionValue<number | "auto">("auto");
+  const animRef = useRef<ReturnType<typeof animate> | null>(null);
+  const prevKeyRef = useRef<string>(swapKey);
+  const hasMeasuredRef = useRef(false);
   const isWidth = axis === "width";
 
+  const getMeasuredSize = useCallback(() => {
+    const el = measureRef.current;
+    if (!el) return 0;
+    const rect = el.getBoundingClientRect();
+    return Math.ceil(isWidth ? rect.width : rect.height);
+  }, [isWidth]);
+
+  // Measure synchronously before paint so the very first swap starts from exact pixels on frame 0
+  useIsomorphicLayoutEffect(() => {
+    const next = getMeasuredSize();
+    if (next <= 0) return;
+
+    const keyChanged = prevKeyRef.current !== swapKey;
+    prevKeyRef.current = swapKey;
+
+    if (!hasMeasuredRef.current || !keyChanged) {
+      hasMeasuredRef.current = true;
+      animRef.current?.stop();
+      animRef.current = null;
+      sizeMV.jump(next);
+      return;
+    }
+
+    const current = sizeMV.get();
+    if (typeof current !== "number") {
+      sizeMV.jump(next);
+      return;
+    }
+
+    animRef.current?.stop();
+    animRef.current = null;
+
+    if (current !== next) {
+      animRef.current = animate(sizeMV, next, {
+        duration: 0.48,
+        ease: EASE,
+        onComplete: () => {
+          animRef.current = null;
+        },
+      });
+    }
+  }, [swapKey, getMeasuredSize, sizeMV]);
+
+  // Keep locked pixel size in sync on viewport resize or late font load
   useEffect(() => {
     const el = measureRef.current;
     if (!el) return;
 
-    const readSize = () => {
-      const rect = el.getBoundingClientRect();
-      const next = Math.ceil(isWidth ? rect.width : rect.height);
-      if (next > 0) setSize(next);
-    };
+    const observer = new ResizeObserver(() => {
+      const next = getMeasuredSize();
+      if (next <= 0) return;
+      if (!hasMeasuredRef.current) {
+        hasMeasuredRef.current = true;
+        sizeMV.jump(next);
+        return;
+      }
+      if (!animRef.current) {
+        sizeMV.jump(next);
+      }
+    });
 
-    const raf = requestAnimationFrame(readSize);
-    const observer = new ResizeObserver(readSize);
     observer.observe(el);
-
     return () => {
-      cancelAnimationFrame(raf);
       observer.disconnect();
+      animRef.current?.stop();
+      animRef.current = null;
     };
-  }, [isWidth, swapKey]);
+  }, [getMeasuredSize, sizeMV]);
 
   const Outer = (isWidth ? motion.span : motion.div) as typeof motion.div;
   const Inner = (isWidth ? motion.span : motion.div) as typeof motion.div;
@@ -51,15 +112,7 @@ function Swap({ swapKey, children, className = "", axis }: InternalSwapProps) {
 
   return (
     <Outer
-      initial={false}
-      animate={
-        size === null
-          ? undefined
-          : isWidth
-            ? { width: size }
-            : { height: size }
-      }
-      transition={{ duration: 0.5, ease: EASE }}
+      style={isWidth ? { width: sizeMV } : { height: sizeMV }}
       className={`${
         isWidth
           ? "inline-block -my-[0.2em] overflow-hidden py-[0.2em] align-middle"
