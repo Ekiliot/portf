@@ -106,7 +106,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
   ru: {
     hero: {
       status: "Доступен для заказов",
-      statusShort: "Доступен",
+      statusShort: "Online",
       title: "Сайты, после которых вам пишут сами",
       subtitle:
         "Вместо скучного Taplink — быстрый сайт за 2–4 дня, который продаёт на телефоне. На русском и румынском, без созвонов и с бесплатным концептом.",
@@ -283,7 +283,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
   ro: {
     hero: {
       status: "Disponibil pentru proiecte",
-      statusShort: "Disponibil",
+      statusShort: "Online",
       title: "Site-uri după care clienții îți scriu singuri",
       subtitle:
         "În loc de un Taplink banal — un site rapid în 2–4 zile care vinde de pe telefon. În română și rusă, fără apeluri și cu concept gratuit.",
