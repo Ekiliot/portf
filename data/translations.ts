@@ -69,7 +69,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
       status: "Доступен для заказов",
       title: "Сайты, после которых вам пишут сами",
       subtitle:
-        "Вместо скучного Taplink — быстрый сайт за 2–4 дня, который продаёт на телефоне. RU/RO, без созвонов и с бесплатным концептом.",
+        "Вместо скучного Taplink — быстрый сайт за 2–4 дня, который продаёт на телефоне. На русском и румынском, без созвонов и с бесплатным концептом.",
       primaryCta: "Написать в Telegram",
       secondaryCta: "Смотреть работы",
       telegramIntro: "Привет! Хочу обсудить создание сайта для моего бизнеса.",
@@ -173,7 +173,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
       status: "Disponibil pentru proiecte",
       title: "Site-uri după care clienții îți scriu singuri",
       subtitle:
-        "În loc de un Taplink banal — un site rapid în 2–4 zile care vinde de pe telefon. RU/RO, fără apeluri și cu concept gratuit.",
+        "În loc de un Taplink banal — un site rapid în 2–4 zile care vinde de pe telefon. În română și rusă, fără apeluri și cu concept gratuit.",
       primaryCta: "Scrie pe Telegram",
       secondaryCta: "Vezi lucrările",
       telegramIntro:
