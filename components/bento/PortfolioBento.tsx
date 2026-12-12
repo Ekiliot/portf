@@ -25,19 +25,25 @@ export function PortfolioBento() {
   const t = translations[lang];
   const [case1, case2, case3] = t.cases.items;
 
-  // Global Cmd+K / Ctrl+K listener
+  // Global Cmd+K / Ctrl+K listener (uses e.code so it works on RU, RO, and EN layouts)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      const isK =
+        e.code === "KeyK" ||
+        e.key.toLowerCase() === "k" ||
+        e.key.toLowerCase() === "л";
+      if ((e.metaKey || e.ctrlKey) && isK) {
         e.preventDefault();
+        e.stopPropagation();
         setCommandOpen((prev) => {
           playTick(soundEnabled);
           return !prev;
         });
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, { capture: true });
+    return () =>
+      window.removeEventListener("keydown", onKeyDown, { capture: true });
   }, [soundEnabled]);
 
   return (

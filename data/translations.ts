@@ -67,9 +67,9 @@ export const translations: Record<Language, PortfolioTranslations> = {
   ru: {
     hero: {
       status: "Доступен для заказов",
-      title: "Делаю быстрые и чистые сайты для бизнеса",
+      title: "Сайты, после которых вам пишут сами",
       subtitle:
-        "Запуск за 2–4 дня. Идеально на телефоне, RU/RO, без лишних созвонов.",
+        "Вместо скучного Taplink — быстрый сайт за 2–4 дня, который продаёт на телефоне. RU/RO, без созвонов и с бесплатным концептом.",
       primaryCta: "Написать в Telegram",
       secondaryCta: "Смотреть работы",
       telegramIntro: "Привет! Хочу обсудить создание сайта для моего бизнеса.",
@@ -171,9 +171,9 @@ export const translations: Record<Language, PortfolioTranslations> = {
   ro: {
     hero: {
       status: "Disponibil pentru proiecte",
-      title: "Creez site-uri rapide și curate pentru afaceri",
+      title: "Site-uri după care clienții îți scriu singuri",
       subtitle:
-        "Lansare în 2–4 zile. Perfect pe telefon, RU/RO, fără apeluri inutile.",
+        "În loc de un Taplink banal — un site rapid în 2–4 zile care vinde de pe telefon. RU/RO, fără apeluri și cu concept gratuit.",
       primaryCta: "Scrie pe Telegram",
       secondaryCta: "Vezi lucrările",
       telegramIntro:
