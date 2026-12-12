@@ -146,12 +146,22 @@ export function HeroCard({
               />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#22C55E]" />
             </span>
-            <SwapText
-              swapKey={lang}
-              className="font-mono text-[10.5px] text-[#EDEDED]/90 sm:text-[11.5px]"
-            >
-              {hero.status}
-            </SwapText>
+            <span className="inline-flex sm:hidden">
+              <SwapText
+                swapKey={`short-${lang}`}
+                className="font-mono text-[11px] text-[#EDEDED]/90"
+              >
+                {hero.statusShort}
+              </SwapText>
+            </span>
+            <span className="hidden sm:inline-flex">
+              <SwapText
+                swapKey={`full-${lang}`}
+                className="font-mono text-[11.5px] text-[#EDEDED]/90"
+              >
+                {hero.status}
+              </SwapText>
+            </span>
           </div>
         </div>
 

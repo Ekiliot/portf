@@ -42,6 +42,7 @@ export interface ProcessStep {
 export interface PortfolioTranslations {
   hero: {
     status: string;
+    statusShort: string;
     title: string;
     subtitle: string;
     primaryCta: string;
@@ -105,6 +106,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
   ru: {
     hero: {
       status: "Доступен для заказов",
+      statusShort: "Доступен",
       title: "Сайты, после которых вам пишут сами",
       subtitle:
         "Вместо скучного Taplink — быстрый сайт за 2–4 дня, который продаёт на телефоне. На русском и румынском, без созвонов и с бесплатным концептом.",
@@ -281,6 +283,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
   ro: {
     hero: {
       status: "Disponibil pentru proiecte",
+      statusShort: "Disponibil",
       title: "Site-uri după care clienții îți scriu singuri",
       subtitle:
         "În loc de un Taplink banal — un site rapid în 2–4 zile care vinde de pe telefon. În română și rusă, fără apeluri și cu concept gratuit.",
