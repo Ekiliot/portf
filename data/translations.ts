@@ -34,6 +34,7 @@ export interface PricingAddon {
 
 export interface ProcessStep {
   num: string;
+  badge: string;
   title: string;
   detail: string;
 }
@@ -84,6 +85,11 @@ export interface PortfolioTranslations {
   process: {
     title: string;
     subtitle: string;
+    stepsLabel: string;
+    riskFreeLabel: string;
+    riskFreeValue: string;
+    conceptCta: string;
+    conceptMessage: string;
     steps: ProcessStep[];
   };
   footer: {
@@ -238,21 +244,30 @@ export const translations: Record<Language, PortfolioTranslations> = {
     process: {
       title: "Как работаем",
       subtitle: "Прозрачно, быстро и без созвонов",
+      stepsLabel: "Этапы",
+      riskFreeLabel: "Черновой концепт до оплаты",
+      riskFreeValue: "0 MDL",
+      conceptCta: "Получить бесплатный концепт",
+      conceptMessage:
+        "Привет! Хочу получить бесплатный черновой концепт сайта для моего бизнеса.",
       steps: [
         {
           num: "01",
+          badge: "15 мин",
           title: "Бриф в чате",
-          detail: "Вы присылаете фото, прайс и ссылку на Instagram",
+          detail: "Присылаете фото, прайс и ссылку на Instagram — без брифов на 10 страниц",
         },
         {
           num: "02",
-          title: "Прототип за 1–2 дня",
-          detail: "Смотрите прямо с телефона, до 2 кругов правок",
+          badge: "1–2 дня",
+          title: "Живой прототип",
+          detail: "Открываете готовый макет прямо на телефоне, вносим до 2 кругов правок",
         },
         {
           num: "03",
-          title: "Запуск и передача",
-          detail: "Подключаю домен, настраиваю и передаю готовый сайт",
+          badge: "День 3–4",
+          title: "Запуск под ключ",
+          detail: "Подключаю домен, настраиваю языки и передаю полностью готовый сайт",
         },
       ],
     },
@@ -406,21 +421,30 @@ export const translations: Record<Language, PortfolioTranslations> = {
     process: {
       title: "Cum lucrăm",
       subtitle: "Transparent, rapid și fără apeluri",
+      stepsLabel: "Etape",
+      riskFreeLabel: "Concept inițial înainte de plată",
+      riskFreeValue: "0 MDL",
+      conceptCta: "Primește un concept gratuit",
+      conceptMessage:
+        "Salut! Vreau să primesc un concept gratuit de site pentru afacerea mea.",
       steps: [
         {
           num: "01",
+          badge: "15 min",
           title: "Brief în chat",
-          detail: "Îmi trimiți poze, prețuri și linkul de Instagram",
+          detail: "Îmi trimiți poze, prețuri și Instagramul — fără chestionare lungi",
         },
         {
           num: "02",
-          title: "Prototip în 1–2 zile",
-          detail: "Îl testezi direct pe telefon, până la 2 runde de ajustări",
+          badge: "1–2 zile",
+          title: "Prototip live",
+          detail: "Îl deschizi direct pe telefon și facem până la 2 runde de ajustări",
         },
         {
           num: "03",
-          title: "Lansare și predare",
-          detail: "Conectez domeniul, configurez și predau site-ul gata",
+          badge: "Ziua 3–4",
+          title: "Lansare la cheie",
+          detail: "Conectez domeniul, setez limbile și îți predau site-ul gata",
         },
       ],
     },

@@ -217,7 +217,11 @@ export function PortfolioBento() {
             lang={lang}
             soundEnabled={soundEnabled}
           />
-          <ProcessCard process={t.process} lang={lang} />
+          <ProcessCard
+            process={t.process}
+            lang={lang}
+            soundEnabled={soundEnabled}
+          />
         </motion.main>
 
         {/* Minimal single-line footer */}
