@@ -11,18 +11,14 @@ import { SwapBlock, SwapText } from "./Swap";
 interface PricingCardProps {
   pricing: PortfolioTranslations["pricing"];
   lang: Language;
-  embedded?: boolean;
 }
 
-export function PricingCard({
-  pricing,
-  lang,
-  embedded = false,
-}: PricingCardProps) {
+export function PricingCard({ pricing, lang }: PricingCardProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
-  const content = (
-    <div className="flex h-full flex-col justify-between p-6 sm:p-7">
+  return (
+    <BentoCard id="pricing" className="scroll-mt-20 p-6 sm:p-7 lg:col-span-2">
+      <div className="flex h-full flex-col justify-between">
         <SwapBlock swapKey={lang}>
           <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#EDEDED]">
             {pricing.title}
@@ -86,13 +82,6 @@ export function PricingCard({
           })}
         </div>
       </div>
-  );
-
-  if (embedded) return content;
-
-  return (
-    <BentoCard id="pricing" className="scroll-mt-20 lg:col-span-2">
-      {content}
     </BentoCard>
   );
 }

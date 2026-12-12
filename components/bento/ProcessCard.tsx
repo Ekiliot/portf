@@ -9,18 +9,14 @@ import { SwapBlock } from "./Swap";
 interface ProcessCardProps {
   process: PortfolioTranslations["process"];
   lang: Language;
-  embedded?: boolean;
 }
 
-export function ProcessCard({
-  process,
-  lang,
-  embedded = false,
-}: ProcessCardProps) {
+export function ProcessCard({ process, lang }: ProcessCardProps) {
   const [hoveredNum, setHoveredNum] = useState<string | null>(null);
 
-  const content = (
-    <div className="flex h-full flex-col justify-between p-6 sm:p-7">
+  return (
+    <BentoCard className="p-6 sm:p-7 lg:col-span-2">
+      <div className="flex h-full flex-col justify-between">
         <SwapBlock swapKey={lang}>
           <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#EDEDED]">
             {process.title}
@@ -70,8 +66,6 @@ export function ProcessCard({
           })}
         </ol>
       </div>
+    </BentoCard>
   );
-
-  if (embedded) return content;
-  return <BentoCard className="lg:col-span-2">{content}</BentoCard>;
 }

@@ -28,7 +28,6 @@ interface MetaControlsCardProps {
   soundEnabled: boolean;
   setSoundEnabled: (v: boolean) => void;
   onOpenCommand: () => void;
-  embedded?: boolean;
 }
 
 export function MetaControlsCard({
@@ -38,10 +37,10 @@ export function MetaControlsCard({
   soundEnabled,
   setSoundEnabled,
   onOpenCommand,
-  embedded = false,
 }: MetaControlsCardProps) {
-  const content = (
-    <div className="flex h-full flex-col justify-between gap-5 p-5 sm:p-6">
+  return (
+    <BentoCard className="p-5 sm:p-6 lg:col-span-1">
+      <div className="flex h-full flex-col justify-between gap-5">
         {/* Language segmented control + quiet utility icons (⌘K & Sound) */}
         <div>
           <div className="flex items-center justify-between gap-2">
@@ -206,8 +205,6 @@ export function MetaControlsCard({
           </div>
         </div>
       </div>
+    </BentoCard>
   );
-
-  if (embedded) return content;
-  return <BentoCard className="lg:col-span-1">{content}</BentoCard>;
 }

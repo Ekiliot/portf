@@ -12,7 +12,6 @@ interface ProjectCardProps {
   lang: Language;
   layout?: "vertical" | "horizontal";
   id?: string;
-  embedded?: boolean;
 }
 
 export function ProjectCard({
@@ -21,20 +20,23 @@ export function ProjectCard({
   lang,
   layout = "vertical",
   id,
-  embedded = false,
 }: ProjectCardProps) {
   const isHorizontal = layout === "horizontal";
 
-  const content = (
-    <a
-      href={project.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${project.title} — ${openLabel}`}
-      className={`group/card flex h-full flex-col justify-between ${
-        isHorizontal ? "lg:grid lg:grid-cols-12 lg:items-end" : ""
-      }`}
+  return (
+    <BentoCard
+      id={id}
+      className={`${isHorizontal ? "lg:col-span-4" : "lg:col-span-2"} scroll-mt-6`}
     >
+      <a
+        href={project.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${project.title} — ${openLabel}`}
+        className={`group/card flex h-full flex-col justify-between ${
+          isHorizontal ? "lg:grid lg:grid-cols-12 lg:items-end" : ""
+        }`}
+      >
         {/* Text & Meta */}
         <div
           className={`flex flex-col justify-between p-6 ${
@@ -102,16 +104,6 @@ export function ProjectCard({
           </div>
         </div>
       </a>
-  );
-
-  if (embedded) return content;
-
-  return (
-    <BentoCard
-      id={id}
-      className={`${isHorizontal ? "lg:col-span-4" : "lg:col-span-2"} scroll-mt-6`}
-    >
-      {content}
     </BentoCard>
   );
 }

@@ -13,15 +13,9 @@ interface HeroCardProps {
   hero: PortfolioTranslations["hero"];
   lang: Language;
   soundEnabled: boolean;
-  embedded?: boolean;
 }
 
-export function HeroCard({
-  hero,
-  lang,
-  soundEnabled,
-  embedded = false,
-}: HeroCardProps) {
+export function HeroCard({ hero, lang, soundEnabled }: HeroCardProps) {
   const [copied, setCopied] = useState(false);
 
   // Subtle magnetic pull on the primary CTA
@@ -54,8 +48,9 @@ export function HeroCard({
     setTimeout(() => setCopied(false), 1800);
   };
 
-  const content = (
-    <div className="flex h-full flex-col justify-between gap-7 p-6 sm:p-8">
+  return (
+    <BentoCard className="p-6 sm:p-8 lg:col-span-3">
+      <div className="flex h-full flex-col justify-between gap-7">
         {/* Top bar: slot-machine copyable handle + availability status */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
@@ -213,8 +208,6 @@ export function HeroCard({
           </motion.a>
         </div>
       </div>
+    </BentoCard>
   );
-
-  if (embedded) return content;
-  return <BentoCard className="lg:col-span-3">{content}</BentoCard>;
 }
