@@ -1,3 +1,5 @@
+import { haptic } from "./haptics";
+
 let audioCtx: AudioContext | null = null;
 
 function getContext(): AudioContext | null {
@@ -18,6 +20,7 @@ function getContext(): AudioContext | null {
 
 /** Crisp, whisper-quiet mechanical tick (inspired by Apple Watch crown / rauno.me). */
 export function playTick(enabled: boolean) {
+  haptic("light");
   if (!enabled) return;
   const ctx = getContext();
   if (!ctx) return;
@@ -42,6 +45,7 @@ export function playTick(enabled: boolean) {
 
 /** Soft two-note chime for copy confirmation or command palette execution. */
 export function playConfirm(enabled: boolean) {
+  haptic("success");
   if (!enabled) return;
   const ctx = getContext();
   if (!ctx) return;

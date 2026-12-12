@@ -14,6 +14,7 @@ import { ProcessCard } from "./ProcessCard";
 import { IslandToast, ScrollMinimap } from "./ScrollMinimap";
 import { CommandPalette } from "./CommandPalette";
 import { CustomCursor } from "./CustomCursor";
+import { CaseSheet } from "./CaseSheet";
 import { MobileCasesShowcase } from "./MobileCasesShowcase";
 import { MobileDock } from "./MobileDock";
 import { SmoothScroll } from "./SmoothScroll";
@@ -23,6 +24,8 @@ export function PortfolioBento() {
   const [lang, setLang] = useState<Language>("ru");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [openCaseIndex, setOpenCaseIndex] = useState<number | null>(null);
+  const closeCase = useCallback(() => setOpenCaseIndex(null), []);
   const [toast, setToast] = useState<IslandToast | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -176,25 +179,44 @@ export function PortfolioBento() {
               id="work"
               project={case1}
               openLabel={t.cases.openLabel}
+              detailsLabel={t.cases.detailsLabel}
               lang={lang}
               layout="vertical"
+              onOpen={() => {
+                playTick(soundEnabled);
+                setOpenCaseIndex(0);
+              }}
             />
             <ProjectCard
               project={case2}
               openLabel={t.cases.openLabel}
+              detailsLabel={t.cases.detailsLabel}
               lang={lang}
               layout="vertical"
+              onOpen={() => {
+                playTick(soundEnabled);
+                setOpenCaseIndex(1);
+              }}
             />
             <ProjectCard
               project={case3}
               openLabel={t.cases.openLabel}
+              detailsLabel={t.cases.detailsLabel}
               lang={lang}
               layout="horizontal"
+              onOpen={() => {
+                playTick(soundEnabled);
+                setOpenCaseIndex(2);
+              }}
             />
           </MobileCasesShowcase>
 
           {/* Row 4: Pricing (2 cols) + Process (2 cols) */}
-          <PricingCard pricing={t.pricing} lang={lang} />
+          <PricingCard
+            pricing={t.pricing}
+            lang={lang}
+            soundEnabled={soundEnabled}
+          />
           <ProcessCard process={t.process} lang={lang} />
         </motion.main>
 
@@ -218,6 +240,16 @@ export function PortfolioBento() {
           </a>
         </footer>
       </div>
+
+      {/* Case details: bottom sheet on mobile, centered card on desktop */}
+      <CaseSheet
+        project={openCaseIndex !== null ? t.cases.items[openCaseIndex] : null}
+        index={openCaseIndex ?? 0}
+        sheet={t.cases.sheet}
+        lang={lang}
+        soundEnabled={soundEnabled}
+        onClose={closeCase}
+      />
 
       {/* Floating thumb-friendly bottom glass dock on mobile (< lg) */}
       <MobileDock

@@ -11,17 +11,21 @@ import { SwapBlock, SwapText } from "./Swap";
 interface ProjectCardProps {
   project: PortfolioCase;
   openLabel: string;
+  detailsLabel: string;
   lang: Language;
   layout?: "vertical" | "horizontal";
   id?: string;
+  onOpen: () => void;
 }
 
 export function ProjectCard({
   project,
   openLabel,
+  detailsLabel,
   lang,
   layout = "vertical",
   id,
+  onOpen,
 }: ProjectCardProps) {
   const isHorizontal = layout === "horizontal";
   const stageRef = useRef<HTMLDivElement>(null);
@@ -44,14 +48,20 @@ export function ProjectCard({
         isHorizontal ? "lg:col-span-4" : "lg:col-span-2"
       } w-[85vw] max-w-[336px] shrink-0 snap-center scroll-mt-20 lg:w-auto lg:max-w-none lg:shrink`}
     >
-      <motion.a
-        href={project.href}
-        target="_blank"
-        rel="noopener noreferrer"
+      <motion.div
+        role="button"
+        tabIndex={0}
+        onClick={onOpen}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onOpen();
+          }
+        }}
         aria-label={`${project.title} — ${openLabel}`}
         whileTap={{ scale: 0.985 }}
         transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
-        className={`group/card flex h-full flex-col justify-between ${
+        className={`group/card flex h-full cursor-pointer flex-col justify-between focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 ${
           isHorizontal ? "lg:grid lg:grid-cols-12 lg:items-end" : ""
         }`}
       >
@@ -125,12 +135,14 @@ export function ProjectCard({
           {/* Recessed craft pill footer: always visible on touch/mobile, hover-revealed on desktop */}
           <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-[#0E0E10]/85 px-3 py-1 font-mono text-[10.5px] text-[#EDEDED]/95 shadow-lg backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:translate-y-2 lg:border-white/[0.12] lg:opacity-0 lg:group-hover/card:translate-y-0 lg:group-hover/card:opacity-100">
-              <span>{openLabel}</span>
+              <span>
+                <SwapText swapKey={`details-${lang}`}>{detailsLabel}</SwapText>
+              </span>
               <ArrowUpRight strokeWidth={1.5} className="h-3 w-3" />
             </span>
           </div>
         </div>
-      </motion.a>
+      </motion.div>
     </BentoCard>
   );
 }

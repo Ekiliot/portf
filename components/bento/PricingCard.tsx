@@ -1,24 +1,109 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Check } from "lucide-react";
 import { buildTelegramUrl } from "@/data/config";
 import { Language, PortfolioTranslations } from "@/data/translations";
+import { playTick } from "@/lib/sound";
 import { BentoCard } from "./BentoCard";
 import { SwapBlock, SwapText } from "./Swap";
+
+const EASE = [0.4, 0, 0.2, 1] as const;
 
 interface PricingCardProps {
   pricing: PortfolioTranslations["pricing"];
   lang: Language;
+  soundEnabled: boolean;
 }
 
-export function PricingCard({ pricing, lang }: PricingCardProps) {
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+function formatMdl(value: number) {
+  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u2009");
+}
+
+/** Single odometer digit that rolls up when the total grows and down when it shrinks. */
+function RollDigit({ value, direction }: { value: string; direction: 1 | -1 }) {
+  return (
+    <span className="relative inline-flex h-[1.15em] w-[0.62em] items-center justify-center overflow-hidden">
+      <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+        <motion.span
+          key={value}
+          custom={direction}
+          variants={{
+            enter: (d: number) => ({ y: d > 0 ? "85%" : "-85%", opacity: 0, filter: "blur(2px)" }),
+            center: { y: "0%", opacity: 1, filter: "blur(0px)" },
+            exit: (d: number) => ({ y: d > 0 ? "-85%" : "85%", opacity: 0, filter: "blur(2px)" }),
+          }}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          transition={{ duration: 0.42, ease: EASE }}
+          className="inline-block"
+        >
+          {value}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+function AnimatedTotal({ value, direction }: { value: number; direction: 1 | -1 }) {
+  const chars = formatMdl(value).split("");
+  return (
+    <span className="inline-flex items-baseline tabular-nums">
+      {chars.map((ch, i) => {
+        // Key from the right so units stay in place when the number gains a digit
+        const keyFromRight = chars.length - i;
+        return /\d/.test(ch) ? (
+          <RollDigit key={`d-${keyFromRight}`} value={ch} direction={direction} />
+        ) : (
+          <span key={`s-${keyFromRight}`} className="inline-block w-[0.28em]" />
+        );
+      })}
+    </span>
+  );
+}
+
+export function PricingCard({ pricing, lang, soundEnabled }: PricingCardProps) {
+  const [tierId, setTierId] = useState(pricing.items[0].id);
+  const [addonIds, setAddonIds] = useState<string[]>([]);
+  const [direction, setDirection] = useState<1 | -1>(1);
+
+  const tier = pricing.items.find((t) => t.id === tierId) ?? pricing.items[0];
+  const selectedAddons = pricing.addons.filter((a) => addonIds.includes(a.id));
+  const total =
+    tier.amount + selectedAddons.reduce((sum, a) => sum + a.amount, 0);
+
+  const telegramHref = useMemo(() => {
+    const lines = [
+      pricing.messageIntro,
+      `• ${tier.name}`,
+      ...selectedAddons.map((a) => `• ${a.name}`),
+      `${pricing.messageEstimate} ${formatMdl(total).replace(/\u2009/g, " ")} MDL`,
+    ];
+    return buildTelegramUrl(lines.join("\n"));
+  }, [pricing, tier, selectedAddons, total]);
+
+  const selectTier = (id: string) => {
+    if (id === tierId) return;
+    const next = pricing.items.find((t) => t.id === id);
+    if (next) setDirection(next.amount > tier.amount ? 1 : -1);
+    playTick(soundEnabled);
+    setTierId(id);
+  };
+
+  const toggleAddon = (id: string) => {
+    const isOn = addonIds.includes(id);
+    setDirection(isOn ? -1 : 1);
+    playTick(soundEnabled);
+    setAddonIds((prev) =>
+      isOn ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
 
   return (
-    <BentoCard id="pricing" className="scroll-mt-20 p-6 sm:p-7 lg:col-span-2">
-      <div className="flex h-full flex-col justify-between">
+    <BentoCard id="pricing" className="scroll-mt-20 p-5 sm:p-7 lg:col-span-2">
+      <div className="flex h-full flex-col">
         <SwapBlock swapKey={lang}>
           <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#EDEDED]">
             {pricing.title}
@@ -26,60 +111,152 @@ export function PricingCard({ pricing, lang }: PricingCardProps) {
           <p className="mt-1 text-[13px] text-[#71717A]">{pricing.hint}</p>
         </SwapBlock>
 
-        <div
-          onMouseLeave={() => setHoveredId(null)}
-          className="mt-5 space-y-2 sm:mt-6 sm:space-y-1"
+        {/* Base format: segmented control with gliding white pill */}
+        <SwapText
+          swapKey={`base-${lang}`}
+          className="mt-5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#71717A]"
         >
-          {pricing.items.map((tier) => {
-            const isHovered = hoveredId === tier.id;
+          {pricing.baseLabel}
+        </SwapText>
+        <div
+          role="radiogroup"
+          aria-label={pricing.baseLabel}
+          className="mt-2 grid grid-cols-3 gap-1 rounded-2xl border border-white/[0.08] bg-[#050505] p-1"
+        >
+          {pricing.items.map((item) => {
+            const active = item.id === tierId;
             return (
-              <a
-                key={tier.id}
-                href={buildTelegramUrl(tier.telegramText)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onMouseEnter={() => setHoveredId(tier.id)}
-                className="group/row relative flex min-h-[50px] items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-2.5 transition-all duration-150 active:scale-[0.985] active:bg-white/[0.06] sm:min-h-[46px] sm:gap-2.5 sm:rounded-xl sm:border-transparent sm:bg-transparent sm:px-2.5 sm:py-2"
+              <motion.button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => selectTier(item.id)}
+                className={`relative z-10 flex min-h-[52px] cursor-pointer flex-col items-center justify-center rounded-xl px-1 transition-colors duration-300 ${
+                  active ? "text-[#050505]" : "text-[#A1A1AA] hover:text-[#EDEDED]"
+                }`}
               >
-                {isHovered && (
+                {active && (
                   <motion.span
-                    layoutId="pricingRowHover"
-                    transition={{
-                      type: "spring",
-                      stiffness: 380,
-                      damping: 32,
-                    }}
-                    className="pointer-events-none absolute inset-0 hidden rounded-xl bg-white/[0.045] sm:block"
+                    layoutId="pricingTierPill"
+                    transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                    className="absolute inset-0 -z-10 rounded-xl bg-white shadow-[0_6px_20px_-8px_rgba(255,255,255,0.35)]"
                   />
                 )}
-
                 <SwapText
-                  swapKey={`${tier.id}-${lang}`}
-                  className="relative z-10 text-[13px] font-medium text-[#EDEDED] transition-colors group-hover/row:text-white sm:text-[14px]"
+                  swapKey={`${item.id}-${lang}`}
+                  className="text-[13px] font-medium"
                 >
-                  {tier.name}
+                  {item.short}
                 </SwapText>
-
-                {/* Dotted leader line (rauno.me signature) */}
                 <span
-                  aria-hidden="true"
-                  className="relative z-10 min-w-[8px] flex-1 border-b border-dotted border-white/[0.12] transition-colors duration-200 group-hover/row:border-white/[0.3] sm:min-w-[10px] sm:border-white/[0.14]"
-                />
-
-                <SwapText
-                  swapKey={`${tier.id}-price-${lang}`}
-                  className="relative z-10 shrink-0 font-mono text-[12px] font-medium text-[#EDEDED]/90 sm:text-[13px]"
+                  className={`mt-0.5 font-mono text-[10.5px] transition-colors duration-300 ${
+                    active ? "text-[#050505]/60" : "text-[#71717A]"
+                  }`}
                 >
-                  {tier.price}
-                </SwapText>
-
-                <ArrowUpRight
-                  strokeWidth={1.5}
-                  className="relative z-10 h-3.5 w-3.5 shrink-0 text-[#71717A] transition-all duration-200 group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5 group-hover/row:text-white"
-                />
-              </a>
+                  {formatMdl(item.amount)}
+                </span>
+              </motion.button>
             );
           })}
+        </div>
+
+        {/* Add-ons: tactile toggle chips */}
+        <SwapText
+          swapKey={`addons-${lang}`}
+          className="mt-5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#71717A]"
+        >
+          {pricing.addonsLabel}
+        </SwapText>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          {pricing.addons.map((addon) => {
+            const on = addonIds.includes(addon.id);
+            return (
+              <motion.button
+                key={addon.id}
+                type="button"
+                role="switch"
+                aria-checked={on}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => toggleAddon(addon.id)}
+                className={`group/chip relative flex min-h-[60px] cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-colors duration-300 ${
+                  on
+                    ? "border-white/[0.28] bg-white/[0.07]"
+                    : "border-white/[0.07] bg-white/[0.02] hover:border-white/[0.16]"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <SwapBlock swapKey={`${addon.id}-${lang}`} className="min-w-0 flex-1">
+                    <span
+                      className={`block text-[12.5px] font-medium leading-snug transition-colors duration-300 ${
+                        on ? "text-white" : "text-[#A1A1AA]"
+                      }`}
+                    >
+                      {addon.name}
+                    </span>
+                  </SwapBlock>
+                  <span
+                    className={`mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-all duration-300 ${
+                      on
+                        ? "border-white bg-white text-[#050505]"
+                        : "border-white/[0.2] bg-transparent text-transparent"
+                    }`}
+                  >
+                    <motion.span
+                      initial={false}
+                      animate={{ scale: on ? 1 : 0.4, opacity: on ? 1 : 0 }}
+                      transition={{ duration: 0.25, ease: EASE }}
+                      className="flex"
+                    >
+                      <Check strokeWidth={3} className="h-2.5 w-2.5" />
+                    </motion.span>
+                  </span>
+                </div>
+                <span
+                  className={`mt-1.5 font-mono text-[11px] transition-colors duration-300 ${
+                    on ? "text-[#EDEDED]/85" : "text-[#71717A]"
+                  }`}
+                >
+                  +{formatMdl(addon.amount)} MDL
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Total + CTA */}
+        <div className="mt-5 border-t border-dashed border-white/[0.1] pt-4 lg:mt-auto">
+          <div className="flex items-end justify-between gap-3">
+            <SwapText
+              swapKey={`total-${lang}`}
+              className="pb-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#71717A]"
+            >
+              {pricing.totalLabel}
+            </SwapText>
+            <div className="flex items-baseline gap-1.5 font-mono text-[28px] font-medium leading-none tracking-[-0.03em] text-[#EDEDED]">
+              <span className="text-[16px] text-[#71717A]">≈</span>
+              <AnimatedTotal value={total} direction={direction} />
+              <span className="text-[13px] font-normal tracking-normal text-[#71717A]">
+                MDL
+              </span>
+            </div>
+          </div>
+
+          <motion.a
+            href={telegramHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => playTick(soundEnabled)}
+            whileTap={{ scale: 0.98 }}
+            className="group mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 text-[14px] font-medium text-[#050505] transition-colors hover:bg-[#EDEDED]"
+          >
+            <SwapText swapKey={`send-${lang}`}>{pricing.sendCta}</SwapText>
+            <ArrowUpRight
+              strokeWidth={1.5}
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            />
+          </motion.a>
         </div>
       </div>
     </BentoCard>

@@ -9,13 +9,27 @@ export interface PortfolioCase {
   description: string;
   tags: string[];
   href: string;
+  details: {
+    task: string;
+    features: string[];
+    timeline: string;
+    stack: string[];
+  };
 }
 
 export interface PricingTier {
   id: string;
   name: string;
+  short: string;
+  amount: number;
   price: string;
   telegramText: string;
+}
+
+export interface PricingAddon {
+  id: string;
+  name: string;
+  amount: number;
 }
 
 export interface ProcessStep {
@@ -42,12 +56,30 @@ export interface PortfolioTranslations {
   cases: {
     sectionLabel: string;
     openLabel: string;
+    detailsLabel: string;
+    sheet: {
+      task: string;
+      features: string;
+      timeline: string;
+      stack: string;
+      openSite: string;
+      wantSame: string;
+      wantSameMessage: string;
+      close: string;
+    };
     items: PortfolioCase[];
   };
   pricing: {
     title: string;
     hint: string;
+    baseLabel: string;
+    addonsLabel: string;
+    totalLabel: string;
+    sendCta: string;
+    messageIntro: string;
+    messageEstimate: string;
     items: PricingTier[];
+    addons: PricingAddon[];
   };
   process: {
     title: string;
@@ -83,6 +115,18 @@ export const translations: Record<Language, PortfolioTranslations> = {
     cases: {
       sectionLabel: "Избранные работы",
       openLabel: "Открыть кейс",
+      detailsLabel: "Подробнее",
+      sheet: {
+        task: "Задача",
+        features: "Что сделано",
+        timeline: "Срок",
+        stack: "Стек",
+        openSite: "Открыть сайт",
+        wantSame: "Хочу так же",
+        wantSameMessage:
+          "Привет! Посмотрел кейс «{title}» — хочу похожий сайт для своего бизнеса.",
+        close: "Закрыть",
+      },
       items: [
         {
           id: "aura-nails",
@@ -92,6 +136,17 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Минималистичная страница для бьюти-мастера с интерактивным прайсом, галереей и записью в WhatsApp в один клик.",
           tags: ["RU/RO", "2 дня", "Mobile-first"],
           href: SITE_CONFIG.projects.auraNails,
+          details: {
+            task: "Мастеру нужна была страница вместо Taplink, где клиентка за 10 секунд видит цены, работы и записывается без долгой переписки.",
+            features: [
+              "Прайс по вкладкам — тап по услуге открывает WhatsApp с готовым текстом",
+              "Галерея работ с плавным увеличением фото",
+              "Переключение RU / RO без перезагрузки",
+              "Липкая кнопка записи и маршрут до салона",
+            ],
+            timeline: "2 дня",
+            stack: ["Next.js", "Tailwind", "Framer Motion"],
+          },
         },
         {
           id: "roast-and-go",
@@ -101,6 +156,17 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Быстрое QR-меню с выбором объёма, пересчётом цены на растительное молоко, конструктором добавок и картой точек.",
           tags: ["RU/RO", "3 дня", "QR-меню"],
           href: SITE_CONFIG.projects.roastAndGo,
+          details: {
+            task: "Кофейне нужно было QR-меню, которое открывается за секунду и удобно листается одной рукой прямо у стойки.",
+            features: [
+              "Объём 250 / 350 / 450 мл с мгновенным пересчётом цены",
+              "Режим «на растительном молоке» с доплатой +15 MDL",
+              "Конструктор добавок: сиропы, шоты, молоко",
+              "Адреса трёх точек и часы работы в одном окне",
+            ],
+            timeline: "3 дня",
+            stack: ["Next.js", "Tailwind", "Framer Motion"],
+          },
         },
         {
           id: "luxe-gift-box",
@@ -110,16 +176,41 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Эстетичный витринный каталог премиальных наборов с мгновенной фильтрацией по поводу, выбором открытки и оформлением в Telegram без громоздкой корзины.",
           tags: ["RU/RO", "4 дня", "Каталог", "Telegram"],
           href: SITE_CONFIG.projects.luxeGiftBox,
+          details: {
+            task: "Сервису подарков нужен был стильный каталог, где заказ оформляется в Telegram — без корзины и онлайн-оплаты.",
+            features: [
+              "Фильтры по поводу и бюджету с плавной анимацией",
+              "Карточка бокса с полным составом и заказом в 1 тап",
+              "Форма подбора, которая собирает готовое сообщение",
+              "Отдельный журнальный дизайн для телефона",
+            ],
+            timeline: "4 дня",
+            stack: ["Next.js", "Tailwind", "Framer Motion", "Lenis"],
+          },
         },
       ],
     },
     pricing: {
       title: "Форматы и цены",
-      hint: "Нажмите на формат — откроется чат в Telegram",
+      hint: "Соберите сайт — стоимость посчитается сама",
+      baseLabel: "Формат",
+      addonsLabel: "Дополнительно",
+      totalLabel: "Итого, ориентир",
+      sendCta: "Обсудить в Telegram",
+      messageIntro: "Привет! Хочу сайт:",
+      messageEstimate: "Ориентир по калькулятору:",
+      addons: [
+        { id: "gallery", name: "Галерея работ", amount: 300 },
+        { id: "reviews", name: "Блок отзывов", amount: 200 },
+        { id: "domain", name: "Домен и настройка", amount: 400 },
+        { id: "rush", name: "Срочно за 48 ч", amount: 500 },
+      ],
       items: [
         {
           id: "taplink-card",
           name: "Сайт-визитка (Taplink)",
+          short: "Визитка",
+          amount: 1000,
           price: "от 1 000 MDL",
           telegramText:
             "Привет! Интересует формат «Сайт-визитка (вместо Taplink)» (от 1 000 MDL).",
@@ -127,6 +218,8 @@ export const translations: Record<Language, PortfolioTranslations> = {
         {
           id: "service-landing",
           name: "Лендинг под услугу",
+          short: "Лендинг",
+          amount: 2000,
           price: "от 2 000 MDL",
           telegramText:
             "Привет! Интересует формат «Лендинг под услугу (RU/RO)» (от 2 000 MDL).",
@@ -134,6 +227,8 @@ export const translations: Record<Language, PortfolioTranslations> = {
         {
           id: "menu-catalog",
           name: "Онлайн-меню",
+          short: "Меню",
+          amount: 2500,
           price: "от 2 500 MDL",
           telegramText:
             "Привет! Интересует формат «Онлайн-меню» (от 2 500 MDL).",
@@ -188,6 +283,18 @@ export const translations: Record<Language, PortfolioTranslations> = {
     cases: {
       sectionLabel: "Lucrări selectate",
       openLabel: "Deschide proiectul",
+      detailsLabel: "Detalii",
+      sheet: {
+        task: "Sarcina",
+        features: "Ce am făcut",
+        timeline: "Termen",
+        stack: "Tehnologii",
+        openSite: "Deschide site-ul",
+        wantSame: "Vreau la fel",
+        wantSameMessage:
+          "Salut! Am văzut proiectul «{title}» — vreau un site asemănător pentru afacerea mea.",
+        close: "Închide",
+      },
       items: [
         {
           id: "aura-nails",
@@ -197,6 +304,17 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Pagină minimalistă pentru salon de manichiură cu prețuri interactive, galerie și programare rapidă pe WhatsApp.",
           tags: ["RU/RO", "2 zile", "Mobile-first"],
           href: SITE_CONFIG.projects.auraNails,
+          details: {
+            task: "Maestra avea nevoie de o pagină în loc de Taplink, unde clienta vede în 10 secunde prețurile, lucrările și se programează fără corespondență lungă.",
+            features: [
+              "Prețuri pe file — un tap pe serviciu deschide WhatsApp cu mesaj gata",
+              "Galerie de lucrări cu mărire fină a fotografiilor",
+              "Comutare RU / RO fără reîncărcare",
+              "Buton fix de programare și traseu până la salon",
+            ],
+            timeline: "2 zile",
+            stack: ["Next.js", "Tailwind", "Framer Motion"],
+          },
         },
         {
           id: "roast-and-go",
@@ -206,6 +324,17 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Meniu QR rapid cu selectare de volum, recalculare pentru lapte vegetal, extra-uri și harta locațiilor.",
           tags: ["RU/RO", "3 zile", "Meniu QR"],
           href: SITE_CONFIG.projects.roastAndGo,
+          details: {
+            task: "Cafeneaua avea nevoie de un meniu QR care se deschide într-o secundă și se răsfoiește comod cu o mână, direct la tejghea.",
+            features: [
+              "Volum 250 / 350 / 450 ml cu recalcularea instantă a prețului",
+              "Mod «lapte vegetal» cu supliment de +15 MDL",
+              "Constructor de extra-uri: siropuri, shot-uri, lapte",
+              "Adresele celor trei locații și programul într-o singură fereastră",
+            ],
+            timeline: "3 zile",
+            stack: ["Next.js", "Tailwind", "Framer Motion"],
+          },
         },
         {
           id: "luxe-gift-box",
@@ -215,16 +344,41 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Catalog curat pentru seturi cadou premium cu filtrare după ocazie, felicitare personalizată și comandă directă pe Telegram.",
           tags: ["RU/RO", "4 zile", "Catalog", "Telegram"],
           href: SITE_CONFIG.projects.luxeGiftBox,
+          details: {
+            task: "Serviciul de cadouri avea nevoie de un catalog elegant, unde comanda se face în Telegram — fără coș și plată online.",
+            features: [
+              "Filtre după ocazie și buget cu animație fină",
+              "Fișa cutiei cu conținut complet și comandă într-un tap",
+              "Formular de selecție care compune mesajul gata",
+              "Design separat, în stil de revistă, pentru telefon",
+            ],
+            timeline: "4 zile",
+            stack: ["Next.js", "Tailwind", "Framer Motion", "Lenis"],
+          },
         },
       ],
     },
     pricing: {
       title: "Formate și prețuri",
-      hint: "Apasă pe format — se deschide chatul pe Telegram",
+      hint: "Configurează site-ul — prețul se calculează singur",
+      baseLabel: "Format",
+      addonsLabel: "Opțiuni",
+      totalLabel: "Total estimativ",
+      sendCta: "Discutăm pe Telegram",
+      messageIntro: "Salut! Vreau un site:",
+      messageEstimate: "Estimare din calculator:",
+      addons: [
+        { id: "gallery", name: "Galerie foto", amount: 300 },
+        { id: "reviews", name: "Bloc recenzii", amount: 200 },
+        { id: "domain", name: "Domeniu și configurare", amount: 400 },
+        { id: "rush", name: "Urgent în 48 h", amount: 500 },
+      ],
       items: [
         {
           id: "taplink-card",
           name: "Site-vizită (Taplink)",
+          short: "Vizită",
+          amount: 1000,
           price: "de la 1 000 MDL",
           telegramText:
             "Salut! Mă interesează formatul «Site-vizită (Taplink)» (de la 1 000 MDL).",
@@ -232,6 +386,8 @@ export const translations: Record<Language, PortfolioTranslations> = {
         {
           id: "service-landing",
           name: "Landing servicii",
+          short: "Landing",
+          amount: 2000,
           price: "de la 2 000 MDL",
           telegramText:
             "Salut! Mă interesează formatul «Landing servicii (RU/RO)» (de la 2 000 MDL).",
@@ -239,6 +395,8 @@ export const translations: Record<Language, PortfolioTranslations> = {
         {
           id: "menu-catalog",
           name: "Meniu online",
+          short: "Meniu",
+          amount: 2500,
           price: "de la 2 500 MDL",
           telegramText:
             "Salut! Mă interesează formatul «Meniu online» (de la 2 500 MDL).",
