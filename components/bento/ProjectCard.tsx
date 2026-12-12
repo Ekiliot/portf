@@ -50,6 +50,7 @@ export function ProjectCard({
     >
       <motion.div
         role="button"
+        data-haptic=""
         tabIndex={0}
         onClick={onOpen}
         onKeyDown={(e) => {
@@ -61,7 +62,7 @@ export function ProjectCard({
         aria-label={`${project.title} — ${openLabel}`}
         whileTap={{ scale: 0.985 }}
         transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
-        className={`group/card flex h-full cursor-pointer flex-col justify-between focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 ${
+        className={`group/card relative flex h-full cursor-pointer flex-col justify-between focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 ${
           isHorizontal ? "lg:grid lg:grid-cols-12 lg:items-end" : ""
         }`}
       >

@@ -204,20 +204,25 @@ export function HeroCard({
             />
           </motion.a>
 
-          <motion.a
-            href="#work"
-            onClick={() => playTick(soundEnabled)}
+          <motion.button
+            type="button"
+            onClick={() => {
+              playTick(soundEnabled);
+              document
+                .getElementById("work")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 420, damping: 26 }}
-            className="group inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-white/[0.1] bg-white/[0.02] px-5 text-[14px] font-medium text-[#EDEDED] transition-colors hover:border-white/[0.2] hover:bg-white/[0.05] active:scale-[0.98] sm:w-auto sm:rounded-xl"
+            className="group relative inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-white/[0.1] bg-white/[0.02] px-5 text-[14px] font-medium text-[#EDEDED] transition-colors hover:border-white/[0.2] hover:bg-white/[0.05] active:scale-[0.98] sm:w-auto sm:rounded-xl"
           >
             <SwapText swapKey={lang}>{hero.secondaryCta}</SwapText>
             <ArrowDownRight
               strokeWidth={1.5}
               className="h-4 w-4 text-[#71717A] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:text-[#EDEDED]"
             />
-          </motion.a>
+          </motion.button>
         </div>
       </div>
     </BentoCard>

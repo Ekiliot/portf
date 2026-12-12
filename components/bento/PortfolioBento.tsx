@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { buildTelegramUrl } from "@/data/config";
 import { Language, translations } from "@/data/translations";
+import { initIOSHaptics } from "@/lib/haptics";
 import { playTick } from "@/lib/sound";
 import { bentoContainerVariants } from "./BentoCard";
 import { HeroCard } from "./HeroCard";
@@ -44,7 +45,9 @@ export function PortfolioBento() {
   );
 
   useEffect(() => {
+    const cleanupHaptics = initIOSHaptics();
     return () => {
+      cleanupHaptics();
       if (toastTimerRef.current) {
         clearTimeout(toastTimerRef.current);
       }
