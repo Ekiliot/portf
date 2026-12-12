@@ -39,7 +39,6 @@ type SpanSize = 1 | 2 | 3 | 4;
 interface BentoGroup {
   groupId: string;
   cards: CardId[];
-  activeCard: CardId;
   span: SpanSize;
 }
 
@@ -53,39 +52,14 @@ const DEFAULT_SPANS: Record<CardId, SpanSize> = {
   process: 2,
 };
 
-const CARD_LABELS: Record<CardId, { ru: string; ro: string }> = {
-  hero: { ru: "Главная", ro: "Acasă" },
-  meta: { ru: "Контакты", ro: "Contact" },
-  "aura-nails": { ru: "Aura Nails", ro: "Aura Nails" },
-  "roast-and-go": { ru: "Roast & Go", ro: "Roast & Go" },
-  "luxe-gift-box": { ru: "Luxe Box", ro: "Luxe Box" },
-  pricing: { ru: "Цены", ro: "Prețuri" },
-  process: { ru: "Процесс", ro: "Proces" },
-};
-
 const INITIAL_GROUPS: BentoGroup[] = [
-  { groupId: "g-hero", cards: ["hero"], activeCard: "hero", span: 3 },
-  { groupId: "g-meta", cards: ["meta"], activeCard: "meta", span: 1 },
-  {
-    groupId: "g-aura",
-    cards: ["aura-nails"],
-    activeCard: "aura-nails",
-    span: 2,
-  },
-  {
-    groupId: "g-roast",
-    cards: ["roast-and-go"],
-    activeCard: "roast-and-go",
-    span: 2,
-  },
-  {
-    groupId: "g-luxe",
-    cards: ["luxe-gift-box"],
-    activeCard: "luxe-gift-box",
-    span: 4,
-  },
-  { groupId: "g-pricing", cards: ["pricing"], activeCard: "pricing", span: 2 },
-  { groupId: "g-process", cards: ["process"], activeCard: "process", span: 2 },
+  { groupId: "g-hero", cards: ["hero"], span: 3 },
+  { groupId: "g-meta", cards: ["meta"], span: 1 },
+  { groupId: "g-aura", cards: ["aura-nails"], span: 2 },
+  { groupId: "g-roast", cards: ["roast-and-go"], span: 2 },
+  { groupId: "g-luxe", cards: ["luxe-gift-box"], span: 4 },
+  { groupId: "g-pricing", cards: ["pricing"], span: 2 },
+  { groupId: "g-process", cards: ["process"], span: 2 },
 ];
 
 const SPAN_CLASS: Record<SpanSize, string> = {
@@ -103,7 +77,6 @@ function autoBalanceSpans(groups: BentoGroup[]): BentoGroup[] {
   for (let i = 0; i < result.length; i++) {
     const curr = result[i];
     if (rowSum + curr.span > 4) {
-      // Expand previous item to finish the previous row cleanly
       if (i > 0 && rowSum < 4) {
         const deficit = 4 - rowSum;
         const prevSpan = Math.min(4, result[i - 1].span + deficit) as SpanSize;
@@ -119,7 +92,6 @@ function autoBalanceSpans(groups: BentoGroup[]): BentoGroup[] {
     }
   }
 
-  // If the very last row has a single orphan item, stretch it nicely to fill
   if (rowSum > 0 && rowSum < 4 && result.length > 0) {
     const lastIdx = result.length - 1;
     const deficit = 4 - rowSum;
@@ -128,6 +100,20 @@ function autoBalanceSpans(groups: BentoGroup[]): BentoGroup[] {
   }
 
   return result;
+}
+
+/** Computes smart proportional grid columns when 2+ cards are fused inside one unified BentoCard. */
+function getMergedGridTemplate(cards: CardId[]): string {
+  if (cards.length <= 1) return "1fr";
+  if (cards.length === 2) {
+    const [a, b] = cards;
+    if (a === "hero" && b === "meta") return "minmax(0, 2.6fr) minmax(0, 1fr)";
+    if (a === "meta" && b === "hero") return "minmax(0, 1fr) minmax(0, 2.6fr)";
+    if (a === "meta") return "minmax(0, 1fr) minmax(0, 2fr)";
+    if (b === "meta") return "minmax(0, 2fr) minmax(0, 1fr)";
+    return "repeat(2, minmax(0, 1fr))";
+  }
+  return `repeat(${Math.min(cards.length, 3)}, minmax(0, 1fr))`;
 }
 
 export function PortfolioBento() {
@@ -202,7 +188,7 @@ export function PortfolioBento() {
     const rect = e.currentTarget.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width;
     const mode: "before" | "merge" | "after" =
-      relX < 0.26 ? "before" : relX > 0.74 ? "after" : "merge";
+      relX < 0.24 ? "before" : relX > 0.76 ? "after" : "merge";
 
     if (
       dropTarget?.groupId !== targetGroupId ||
@@ -234,11 +220,12 @@ export function PortfolioBento() {
       const target = prev[targetIdx];
 
       if (mode === "merge") {
+        // Combine up to 3 modules inside one unified card; fused card expands cleanly to col-span-4
         const mergedCards = [...target.cards, ...source.cards];
-        const mergedSpan = Math.min(
-          4,
-          Math.max(target.span, source.span, 2)
-        ) as SpanSize;
+        const combinedSpan = Math.min(4, target.span + source.span) as SpanSize;
+        const mergedSpan: SpanSize =
+          mergedCards.length >= 2 ? (Math.max(combinedSpan, 4) as SpanSize) : combinedSpan;
+
         const next = prev
           .filter((g) => g.groupId !== draggingId)
           .map((g) =>
@@ -246,7 +233,6 @@ export function PortfolioBento() {
               ? {
                   ...g,
                   cards: mergedCards,
-                  activeCard: source.activeCard,
                   span: mergedSpan,
                 }
               : g
@@ -285,7 +271,6 @@ export function PortfolioBento() {
       const splitGroups: BentoGroup[] = target.cards.map((cardId) => ({
         groupId: `g-${cardId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         cards: [cardId],
-        activeCard: cardId,
         span: DEFAULT_SPANS[cardId],
       }));
 
@@ -312,8 +297,15 @@ export function PortfolioBento() {
     setGroups(INITIAL_GROUPS);
   };
 
-  const renderCardContent = (cardId: CardId, span: SpanSize) => {
-    const projectLayout = span >= 3 ? "horizontal" : "vertical";
+  const renderCardContent = (
+    cardId: CardId,
+    span: SpanSize,
+    isInsideMerged: boolean
+  ) => {
+    // Project cards go horizontal only when standalone on a wide 3–4 col slot
+    const projectLayout =
+      !isInsideMerged && span >= 3 ? "horizontal" : "vertical";
+
     switch (cardId) {
       case "hero":
         return (
@@ -422,7 +414,7 @@ export function PortfolioBento() {
       <div className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:py-10">
         <ScrollMinimap lang={lang} soundEnabled={soundEnabled} />
 
-        {/* Desktop-only subtle Bento Playground Reset Pill (appears when user rearranges/merges) */}
+        {/* Desktop-only subtle Reset Pill (appears when user rearranges/merges) */}
         <AnimatePresence>
           {isDesktop && isModified && (
             <motion.div
@@ -437,7 +429,10 @@ export function PortfolioBento() {
                 onClick={handleResetLayout}
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#0E0E10]/90 px-3.5 py-1.5 font-mono text-[11px] text-[#EDEDED] backdrop-blur-md transition-colors hover:border-white/[0.25] hover:bg-white/[0.06]"
               >
-                <RotateCcw strokeWidth={1.5} className="h-3 w-3 text-[#71717A]" />
+                <RotateCcw
+                  strokeWidth={1.5}
+                  className="h-3 w-3 text-[#71717A]"
+                />
                 <span>
                   {lang === "ru" ? "Сбросить сетку" : "Resetează grila"}
                 </span>
@@ -483,7 +478,7 @@ export function PortfolioBento() {
                     isDraggingThis ? "opacity-40" : "opacity-100"
                   }`}
                 >
-                  {/* Desktop-only subtle floating drag & resize toolbar on hover */}
+                  {/* Desktop-only subtle floating drag / resize / unmerge toolbar on hover */}
                   <div className="pointer-events-auto absolute top-2.5 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-1 rounded-full border border-white/[0.1] bg-[#0E0E10]/85 px-2 py-1 opacity-0 shadow-lg backdrop-blur-md transition-opacity duration-200 group-hover/slot:opacity-100 lg:flex">
                     <span
                       title={
@@ -493,26 +488,31 @@ export function PortfolioBento() {
                       }
                       className="inline-flex items-center px-1 text-[#71717A]"
                     >
-                      <GripHorizontal strokeWidth={1.5} className="h-3.5 w-3.5" />
+                      <GripHorizontal
+                        strokeWidth={1.5}
+                        className="h-3.5 w-3.5"
+                      />
                     </span>
 
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleCycleSpan(group.groupId);
-                      }}
-                      title={
-                        lang === "ru" ? "Изменить ширину" : "Schimbă lățimea"
-                      }
-                      className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#71717A] transition-colors hover:bg-white/[0.08] hover:text-white"
-                    >
-                      {group.span >= 4 ? (
-                        <Minimize2 strokeWidth={1.5} className="h-3 w-3" />
-                      ) : (
-                        <Maximize2 strokeWidth={1.5} className="h-3 w-3" />
-                      )}
-                    </button>
+                    {!isMerged && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCycleSpan(group.groupId);
+                        }}
+                        title={
+                          lang === "ru" ? "Изменить ширину" : "Schimbă lățimea"
+                        }
+                        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#71717A] transition-colors hover:bg-white/[0.08] hover:text-white"
+                      >
+                        {group.span >= 4 ? (
+                          <Minimize2 strokeWidth={1.5} className="h-3 w-3" />
+                        ) : (
+                          <Maximize2 strokeWidth={1.5} className="h-3 w-3" />
+                        )}
+                      </button>
+                    )}
 
                     {isMerged && (
                       <button
@@ -522,11 +522,14 @@ export function PortfolioBento() {
                           handleUnmerge(group.groupId);
                         }}
                         title={
-                          lang === "ru" ? "Разъединить" : "Separă cardurile"
+                          lang === "ru"
+                            ? "Разъединить карточки"
+                            : "Separă cardurile"
                         }
-                        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#71717A] transition-colors hover:bg-white/[0.08] hover:text-white"
+                        className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 font-mono text-[10px] text-[#EDEDED] transition-colors hover:bg-white/[0.1]"
                       >
                         <Ungroup strokeWidth={1.5} className="h-3 w-3" />
+                        <span>{lang === "ru" ? "Разделить" : "Separă"}</span>
                       </button>
                     )}
                   </div>
@@ -542,91 +545,47 @@ export function PortfolioBento() {
                     <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center rounded-3xl border border-dashed border-white/50 bg-[#050505]/65 backdrop-blur-[3px]">
                       <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0E0E10] px-4 py-2 font-mono text-[12px] font-medium text-white shadow-2xl">
                         <Layers strokeWidth={1.5} className="h-3.5 w-3.5" />
-                        {lang === "ru" ? "Объединить" : "Combină"}
+                        {lang === "ru"
+                          ? "Объединить в одну карточку"
+                          : "Combină într-un card"}
                       </span>
                     </div>
                   )}
 
+                  {/* Unified BentoCard: renders 1 card normally, or 2+ merged cards seamlessly side-by-side with hairline dividers (NO tabs!) */}
                   <BentoCard className="h-full">
-                    <div className="flex h-full flex-col">
-                      {/* Merged group segmented switcher bar */}
-                      {isMerged && (
-                        <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] bg-white/[0.02] px-4 py-2.5">
-                          <div className="flex flex-wrap items-center gap-1">
-                            {group.cards.map((cid) => {
-                              const active = group.activeCard === cid;
-                              return (
-                                <button
-                                  key={cid}
-                                  type="button"
-                                  onClick={() => {
-                                    playTick(soundEnabled);
-                                    setGroups((prev) =>
-                                      prev.map((g) =>
-                                        g.groupId === group.groupId
-                                          ? { ...g, activeCard: cid }
-                                          : g
-                                      )
-                                    );
-                                  }}
-                                  className={`relative z-10 rounded-lg px-2.5 py-1 font-mono text-[11px] font-medium transition-colors ${
-                                    active
-                                      ? "text-[#050505]"
-                                      : "text-[#71717A] hover:text-[#EDEDED]"
-                                  }`}
-                                >
-                                  {active && (
-                                    <motion.span
-                                      layoutId={`mergedTab-${group.groupId}`}
-                                      transition={{
-                                        type: "spring",
-                                        stiffness: 420,
-                                        damping: 32,
-                                      }}
-                                      className="absolute inset-0 -z-10 rounded-lg bg-white"
-                                    />
-                                  )}
-                                  {CARD_LABELS[cid][lang]}
-                                </button>
-                              );
-                            })}
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => handleUnmerge(group.groupId)}
-                            title={
-                              lang === "ru" ? "Разъединить" : "Separă cardurile"
-                            }
-                            className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] px-2 py-1 font-mono text-[10.5px] text-[#71717A] transition-colors hover:border-white/[0.2] hover:text-[#EDEDED]"
-                          >
-                            <Ungroup strokeWidth={1.5} className="h-3 w-3" />
-                            <span className="hidden sm:inline">
-                              {lang === "ru" ? "Разъединить" : "Separă"}
-                            </span>
-                          </button>
-                        </div>
-                      )}
-
-                      {/* Active card content */}
-                      <div className="flex-1">
-                        <AnimatePresence mode="wait" initial={false}>
+                    {isMerged ? (
+                      <div
+                        className="grid h-full grid-cols-1 divide-y divide-white/[0.07] lg:divide-x lg:divide-y-0"
+                        style={
+                          isDesktop
+                            ? {
+                                gridTemplateColumns: getMergedGridTemplate(
+                                  group.cards
+                                ),
+                              }
+                            : undefined
+                        }
+                      >
+                        {group.cards.map((cid) => (
                           <motion.div
-                            key={group.activeCard}
-                            initial={{ opacity: 0, filter: "blur(3px)" }}
-                            animate={{ opacity: 1, filter: "blur(0px)" }}
-                            exit={{ opacity: 0, filter: "blur(3px)" }}
+                            key={cid}
+                            layout
+                            initial={{ opacity: 0, scale: 0.98 }}
+                            animate={{ opacity: 1, scale: 1 }}
                             transition={{
-                              duration: 0.28,
+                              duration: 0.38,
                               ease: [0.4, 0, 0.2, 1],
                             }}
-                            className="h-full"
+                            className="h-full min-w-0"
                           >
-                            {renderCardContent(group.activeCard, group.span)}
+                            {renderCardContent(cid, group.span, true)}
                           </motion.div>
-                        </AnimatePresence>
+                        ))}
                       </div>
-                    </div>
+                    ) : (
+                      renderCardContent(group.cards[0], group.span, false)
+                    )}
                   </BentoCard>
                 </div>
               </motion.div>
