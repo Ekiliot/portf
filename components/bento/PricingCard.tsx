@@ -28,7 +28,7 @@ export function PricingCard({ pricing, lang }: PricingCardProps) {
 
         <div
           onMouseLeave={() => setHoveredId(null)}
-          className="mt-6 space-y-1"
+          className="mt-5 space-y-2 sm:mt-6 sm:space-y-1"
         >
           {pricing.items.map((tier) => {
             const isHovered = hoveredId === tier.id;
@@ -39,7 +39,7 @@ export function PricingCard({ pricing, lang }: PricingCardProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onMouseEnter={() => setHoveredId(tier.id)}
-                className="group/row relative flex min-h-[46px] items-center gap-2.5 rounded-xl px-2.5 py-2 transition-transform duration-150 active:scale-[0.99]"
+                className="group/row relative flex min-h-[50px] items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-2.5 transition-all duration-150 active:scale-[0.985] active:bg-white/[0.06] sm:min-h-[46px] sm:gap-2.5 sm:rounded-xl sm:border-transparent sm:bg-transparent sm:px-2.5 sm:py-2"
               >
                 {isHovered && (
                   <motion.span
@@ -49,13 +49,13 @@ export function PricingCard({ pricing, lang }: PricingCardProps) {
                       stiffness: 380,
                       damping: 32,
                     }}
-                    className="pointer-events-none absolute inset-0 rounded-xl bg-white/[0.045]"
+                    className="pointer-events-none absolute inset-0 hidden rounded-xl bg-white/[0.045] sm:block"
                   />
                 )}
 
                 <SwapText
                   swapKey={`${tier.id}-${lang}`}
-                  className="relative z-10 text-[13.5px] font-medium text-[#EDEDED] transition-colors group-hover/row:text-white sm:text-[14px]"
+                  className="relative z-10 text-[13px] font-medium text-[#EDEDED] transition-colors group-hover/row:text-white sm:text-[14px]"
                 >
                   {tier.name}
                 </SwapText>
@@ -63,12 +63,12 @@ export function PricingCard({ pricing, lang }: PricingCardProps) {
                 {/* Dotted leader line (rauno.me signature) */}
                 <span
                   aria-hidden="true"
-                  className="relative z-10 min-w-[10px] flex-1 border-b border-dotted border-white/[0.14] transition-colors duration-200 group-hover/row:border-white/[0.3]"
+                  className="relative z-10 min-w-[8px] flex-1 border-b border-dotted border-white/[0.12] transition-colors duration-200 group-hover/row:border-white/[0.3] sm:min-w-[10px] sm:border-white/[0.14]"
                 />
 
                 <SwapText
                   swapKey={`${tier.id}-price-${lang}`}
-                  className="relative z-10 shrink-0 font-mono text-[12.5px] font-medium text-[#EDEDED]/90 sm:text-[13px]"
+                  className="relative z-10 shrink-0 font-mono text-[12px] font-medium text-[#EDEDED]/90 sm:text-[13px]"
                 >
                   {tier.price}
                 </SwapText>

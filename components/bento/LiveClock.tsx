@@ -82,7 +82,7 @@ export function LiveClock() {
   return (
     <div
       aria-label={time ? `${h}:${m}:${s}` : "Local time"}
-      className="mt-2 flex items-baseline whitespace-nowrap font-mono text-[20px] font-medium leading-none tracking-[-0.02em] tabular-nums text-[#EDEDED]"
+      className="mt-2 flex items-baseline whitespace-nowrap font-mono text-[15px] font-medium leading-none tracking-[-0.02em] tabular-nums text-[#EDEDED] sm:text-[18px] lg:text-[20px]"
     >
       <RollingDigit value={h[0]} />
       <RollingDigit value={h[1]} />
@@ -92,7 +92,7 @@ export function LiveClock() {
       <span className="mx-[1px] text-[#71717A]/70">:</span>
       <RollingDigit value={s[0]} />
       <RollingDigit value={s[1]} />
-      <span className="ml-1 text-[12px] font-normal tracking-normal text-[#71717A]">
+      <span className="ml-0.5 text-[10px] font-normal tracking-normal text-[#71717A] sm:ml-1 sm:text-[11px] lg:text-[12px]">
         .{cs}
       </span>
     </div>

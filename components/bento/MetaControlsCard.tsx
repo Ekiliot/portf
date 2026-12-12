@@ -39,14 +39,14 @@ export function MetaControlsCard({
   onOpenCommand,
 }: MetaControlsCardProps) {
   return (
-    <BentoCard className="p-5 sm:p-6 lg:col-span-1">
-      <div className="flex h-full flex-col justify-between gap-5">
+    <BentoCard className="p-4 sm:p-6 lg:col-span-1">
+      <div className="grid h-full grid-cols-2 gap-3 lg:flex lg:flex-col lg:justify-between lg:gap-5">
         {/* Language segmented control + quiet utility icons (⌘K & Sound) */}
-        <div>
+        <div className="flex flex-col justify-between rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
           <div className="flex items-center justify-between gap-2">
             <SwapText
               swapKey={lang}
-              className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#71717A]"
+              className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#71717A] sm:text-[11px]"
             >
               {meta.languageLabel}
             </SwapText>
@@ -78,7 +78,7 @@ export function MetaControlsCard({
                 }}
                 aria-label="Command menu (Cmd+K)"
                 title="⌘K"
-                className="inline-flex h-6 cursor-pointer items-center gap-0.5 rounded-md border border-white/[0.08] bg-white/[0.02] px-1.5 font-mono text-[10px] text-[#71717A] transition-colors hover:border-white/[0.18] hover:text-[#EDEDED]"
+                className="hidden h-6 cursor-pointer items-center gap-0.5 rounded-md border border-white/[0.08] bg-white/[0.02] px-1.5 font-mono text-[10px] text-[#71717A] transition-colors hover:border-white/[0.18] hover:text-[#EDEDED] sm:inline-flex"
               >
                 <Command strokeWidth={1.5} className="h-2.5 w-2.5" />
                 <span>K</span>
@@ -102,7 +102,7 @@ export function MetaControlsCard({
                     if (lang !== code) playTick(soundEnabled);
                     setLang(code);
                   }}
-                  className={`relative z-10 min-h-[38px] cursor-pointer rounded-lg font-mono text-[12px] font-medium uppercase tracking-[0.08em] transition-colors ${
+                  className={`relative z-10 min-h-[34px] cursor-pointer rounded-lg font-mono text-[11.5px] font-medium uppercase tracking-[0.08em] transition-colors lg:min-h-[38px] lg:text-[12px] ${
                     active ? "text-[#050505]" : "text-[#71717A] hover:text-[#EDEDED]"
                   }`}
                 >
@@ -125,29 +125,29 @@ export function MetaControlsCard({
         </div>
 
         {/* Location + Live Clock */}
-        <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
-          <div className="flex items-center justify-between gap-2 text-[12px] text-[#71717A]">
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium text-[#EDEDED]">
-              <MapPin strokeWidth={1.5} className="h-3.5 w-3.5 text-[#71717A]" />
+        <div className="flex flex-col justify-between rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3 lg:p-3.5">
+          <div className="flex items-center justify-between gap-1.5 text-[11.5px] text-[#71717A] sm:text-[12px]">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-[#EDEDED] sm:gap-1.5">
+              <MapPin strokeWidth={1.5} className="h-3 w-3 shrink-0 text-[#71717A] sm:h-3.5 sm:w-3.5" />
               {SITE_CONFIG.city}
             </span>
             <Clock
               strokeWidth={1.5}
-              className="h-3.5 w-3.5 shrink-0 text-[#71717A]/70"
+              className="hidden h-3.5 w-3.5 shrink-0 text-[#71717A]/70 sm:block"
             />
           </div>
           <LiveClock />
         </div>
 
         {/* Compact social contact links */}
-        <div>
+        <div className="col-span-2 flex items-center justify-between gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 lg:block lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
           <SwapText
             swapKey={lang}
-            className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#71717A]"
+            className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#71717A] sm:text-[11px]"
           >
             {meta.contactsLabel}
           </SwapText>
-          <div className="mt-2.5 grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2 lg:mt-2.5">
             <motion.a
               href={buildTelegramUrl()}
               target="_blank"
@@ -157,7 +157,7 @@ export function MetaControlsCard({
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 360, damping: 24 }}
-              className="flex min-h-[44px] items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.02] text-[#EDEDED] transition-colors hover:border-white/[0.2] hover:bg-white/[0.06]"
+              className="flex min-h-[38px] min-w-[44px] items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-[#EDEDED] transition-colors hover:border-white/[0.2] hover:bg-white/[0.06] lg:min-h-[44px] lg:bg-white/[0.02]"
             >
               <Send strokeWidth={1.5} className="h-4 w-4" />
             </motion.a>
@@ -171,7 +171,7 @@ export function MetaControlsCard({
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 360, damping: 24 }}
-              className="flex min-h-[44px] items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.02] text-[#EDEDED] transition-colors hover:border-white/[0.2] hover:bg-white/[0.06]"
+              className="flex min-h-[38px] min-w-[44px] items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-[#EDEDED] transition-colors hover:border-white/[0.2] hover:bg-white/[0.06] lg:min-h-[44px] lg:bg-white/[0.02]"
             >
               <MessageCircle strokeWidth={1.5} className="h-4 w-4" />
             </motion.a>
@@ -185,7 +185,7 @@ export function MetaControlsCard({
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.95 }}
               transition={{ type: "spring", stiffness: 360, damping: 24 }}
-              className="flex min-h-[44px] items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.02] text-[#EDEDED] transition-colors hover:border-white/[0.2] hover:bg-white/[0.06]"
+              className="flex min-h-[38px] min-w-[44px] items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.03] text-[#EDEDED] transition-colors hover:border-white/[0.2] hover:bg-white/[0.06] lg:min-h-[44px] lg:bg-white/[0.02]"
             >
               <svg
                 viewBox="0 0 24 24"

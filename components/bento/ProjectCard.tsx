@@ -40,7 +40,9 @@ export function ProjectCard({
   return (
     <BentoCard
       id={id}
-      className={`${isHorizontal ? "lg:col-span-4" : "lg:col-span-2"} scroll-mt-6`}
+      className={`${
+        isHorizontal ? "lg:col-span-4" : "lg:col-span-2"
+      } w-[85vw] max-w-[336px] shrink-0 snap-center scroll-mt-20 lg:w-auto lg:max-w-none lg:shrink`}
     >
       <motion.a
         href={project.href}
@@ -55,8 +57,8 @@ export function ProjectCard({
       >
         {/* Text & Meta */}
         <div
-          className={`flex flex-col justify-between p-6 ${
-            isHorizontal ? "lg:col-span-6 lg:h-full lg:p-7" : "pb-5"
+          className={`flex flex-col justify-between p-5 sm:p-6 ${
+            isHorizontal ? "lg:col-span-6 lg:h-full lg:p-7" : "pb-4 sm:pb-5"
           }`}
         >
           <div>
@@ -104,19 +106,25 @@ export function ProjectCard({
           ref={stageRef}
           className={`relative overflow-hidden px-5 pt-4 ${
             isHorizontal
-              ? "lg:col-span-6 lg:px-7 lg:pt-7"
+              ? "mt-auto border-t border-white/[0.05] bg-gradient-to-b from-white/[0.02] to-transparent lg:col-span-6 lg:mt-0 lg:border-t-0 lg:bg-none lg:px-7 lg:pt-7"
               : "mt-auto border-t border-white/[0.05] bg-gradient-to-b from-white/[0.02] to-transparent"
           }`}
         >
+          {/* Subtle sculptural studio backlight behind the phone frame */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-10 left-1/2 h-40 w-48 -translate-x-1/2 rounded-full bg-white/[0.045] blur-2xl"
+          />
+
           <div className="transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/card:-translate-y-2.5 group-hover/card:scale-[1.015]">
             <motion.div style={{ y: parallaxY }} className="will-change-transform">
               <ProjectMockup id={project.id} />
             </motion.div>
           </div>
 
-          {/* Recessed craft pill footer (rauno.me/craft touch) */}
+          {/* Recessed craft pill footer: always visible on touch/mobile, hover-revealed on desktop */}
           <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.12] bg-[#0E0E10]/85 px-3 py-1 font-mono text-[10.5px] text-[#EDEDED]/90 opacity-0 shadow-lg backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] translate-y-2 group-hover/card:translate-y-0 group-hover/card:opacity-100">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-[#0E0E10]/85 px-3 py-1 font-mono text-[10.5px] text-[#EDEDED]/95 shadow-lg backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] lg:translate-y-2 lg:border-white/[0.12] lg:opacity-0 lg:group-hover/card:translate-y-0 lg:group-hover/card:opacity-100">
               <span>{openLabel}</span>
               <ArrowUpRight strokeWidth={1.5} className="h-3 w-3" />
             </span>

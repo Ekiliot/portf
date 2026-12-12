@@ -61,15 +61,15 @@ export function HeroCard({
   };
 
   return (
-    <BentoCard className="p-6 sm:p-8 lg:col-span-3">
-      <div className="flex h-full flex-col justify-between gap-7">
+    <BentoCard className="p-5 sm:p-8 lg:col-span-3">
+      <div className="flex h-full flex-col justify-between gap-6 sm:gap-7">
         {/* Top bar: slot-machine copyable handle + availability status */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={handleCopyHandle}
             title={`@${SITE_CONFIG.telegramUsername}`}
-            className="group/handle inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-transparent py-1 pr-2.5 pl-1 transition-colors hover:border-white/[0.08] hover:bg-white/[0.03] active:scale-[0.98]"
+            className="group/handle inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-transparent py-1 pr-2 pl-0.5 transition-colors hover:border-white/[0.08] hover:bg-white/[0.03] active:scale-[0.98] sm:gap-2.5 sm:pr-2.5 sm:pl-1"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.04]">
               <svg
@@ -133,7 +133,7 @@ export function HeroCard({
             </span>
           </button>
 
-          <div className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5">
+          <div className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 sm:gap-2 sm:px-3">
             <span className="relative flex h-2 w-2 shrink-0">
               <motion.span
                 animate={{ scale: [1, 2.1], opacity: [0.65, 0] }}
@@ -148,7 +148,7 @@ export function HeroCard({
             </span>
             <SwapText
               swapKey={lang}
-              className="font-mono text-[11.5px] text-[#EDEDED]/90"
+              className="font-mono text-[10.5px] text-[#EDEDED]/90 sm:text-[11.5px]"
             >
               {hero.status}
             </SwapText>
@@ -165,7 +165,7 @@ export function HeroCard({
                 duration: 0.8,
                 ease: [0.4, 0, 0.2, 1],
               }}
-              className="max-w-2xl text-[28px] font-semibold leading-[1.1] tracking-[-0.035em] text-[#EDEDED] sm:text-[36px] lg:text-[40px]"
+              className="max-w-2xl text-[31px] font-semibold leading-[1.07] tracking-[-0.038em] text-[#EDEDED] sm:text-[36px] sm:leading-[1.1] sm:tracking-[-0.035em] lg:text-[40px]"
             >
               {hero.title}
             </motion.h1>
@@ -178,14 +178,14 @@ export function HeroCard({
               delay: 0.12,
               ease: [0.4, 0, 0.2, 1],
             }}
-            className="mt-3.5 max-w-xl text-[15px] leading-relaxed text-[#71717A] sm:text-[16px]"
+            className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-[#71717A] sm:mt-3.5 sm:text-[16px]"
           >
             {hero.subtitle}
           </motion.p>
         </SwapBlock>
 
-        {/* Actions */}
-        <div className="flex flex-wrap items-center gap-3">
+        {/* Actions: full-width thumb-friendly stack on mobile, inline row on sm+ */}
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <motion.a
             href={buildTelegramUrl(hero.telegramIntro)}
             target="_blank"
@@ -195,7 +195,7 @@ export function HeroCard({
             onMouseLeave={handleMagneticLeave}
             onClick={() => playTick(soundEnabled)}
             whileTap={{ scale: 0.98 }}
-            className="group inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap rounded-xl bg-white px-5 text-[14px] font-medium text-[#050505] transition-colors hover:bg-[#EDEDED] active:scale-[0.98]"
+            className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-white px-5 text-[14px] font-medium text-[#050505] transition-colors hover:bg-[#EDEDED] active:scale-[0.98] sm:min-h-[46px] sm:w-auto sm:rounded-xl"
           >
             <SwapText swapKey={lang}>{hero.primaryCta}</SwapText>
             <ArrowUpRight
@@ -210,7 +210,7 @@ export function HeroCard({
             whileHover={{ y: -1 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 420, damping: 26 }}
-            className="group inline-flex min-h-[46px] items-center gap-2 whitespace-nowrap rounded-xl border border-white/[0.1] bg-white/[0.02] px-5 text-[14px] font-medium text-[#EDEDED] transition-colors hover:border-white/[0.2] hover:bg-white/[0.05] active:scale-[0.98]"
+            className="group inline-flex min-h-[46px] w-full items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-white/[0.1] bg-white/[0.02] px-5 text-[14px] font-medium text-[#EDEDED] transition-colors hover:border-white/[0.2] hover:bg-white/[0.05] active:scale-[0.98] sm:w-auto sm:rounded-xl"
           >
             <SwapText swapKey={lang}>{hero.secondaryCta}</SwapText>
             <ArrowDownRight
