@@ -133,10 +133,10 @@ export const translations: Record<Language, PortfolioTranslations> = {
         },
         {
           id: "menu-catalog",
-          name: "Онлайн-меню / Каталог",
+          name: "Онлайн-меню",
           price: "от 2 500 MDL",
           telegramText:
-            "Привет! Интересует формат «Онлайн-меню / Каталог» (от 2 500 MDL).",
+            "Привет! Интересует формат «Онлайн-меню» (от 2 500 MDL).",
         },
       ],
     },
@@ -238,10 +238,10 @@ export const translations: Record<Language, PortfolioTranslations> = {
         },
         {
           id: "menu-catalog",
-          name: "Meniu online / Catalog",
+          name: "Meniu online",
           price: "de la 2 500 MDL",
           telegramText:
-            "Salut! Mă interesează formatul «Meniu online / Catalog» (de la 2 500 MDL).",
+            "Salut! Mă interesează formatul «Meniu online» (de la 2 500 MDL).",
         },
       ],
     },
