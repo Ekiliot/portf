@@ -13,9 +13,15 @@ interface HeroCardProps {
   hero: PortfolioTranslations["hero"];
   lang: Language;
   soundEnabled: boolean;
+  onToast?: (message: string, accent?: "green" | "neutral") => void;
 }
 
-export function HeroCard({ hero, lang, soundEnabled }: HeroCardProps) {
+export function HeroCard({
+  hero,
+  lang,
+  soundEnabled,
+  onToast,
+}: HeroCardProps) {
   const [copied, setCopied] = useState(false);
 
   // Subtle magnetic pull on the primary CTA
@@ -45,6 +51,12 @@ export function HeroCard({ hero, lang, soundEnabled }: HeroCardProps) {
     }
     playConfirm(soundEnabled);
     setCopied(true);
+    onToast?.(
+      lang === "ru"
+        ? `@${SITE_CONFIG.telegramUsername} скопирован`
+        : `@${SITE_CONFIG.telegramUsername} copiat`,
+      "green"
+    );
     setTimeout(() => setCopied(false), 1800);
   };
 

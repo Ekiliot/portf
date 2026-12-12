@@ -24,6 +24,7 @@ interface CommandPaletteProps {
   setLang: (lang: Language) => void;
   soundEnabled: boolean;
   setSoundEnabled: (v: boolean) => void;
+  onToast?: (message: string, accent?: "green" | "neutral") => void;
 }
 
 interface CommandAction {
@@ -41,6 +42,7 @@ export function CommandPalette({
   setLang,
   soundEnabled,
   setSoundEnabled,
+  onToast,
 }: CommandPaletteProps) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -100,6 +102,12 @@ export function CommandPalette({
         icon: <Copy strokeWidth={1.5} className="h-4 w-4" />,
         run: () => {
           navigator.clipboard?.writeText(`@${SITE_CONFIG.telegramUsername}`).catch(() => {});
+          onToast?.(
+            isRu
+              ? `@${SITE_CONFIG.telegramUsername} скопирован`
+              : `@${SITE_CONFIG.telegramUsername} copiat`,
+            "green"
+          );
         },
       },
       {
@@ -131,7 +139,7 @@ export function CommandPalette({
         },
       },
     ];
-  }, [lang, setLang, soundEnabled, setSoundEnabled]);
+  }, [lang, setLang, soundEnabled, setSoundEnabled, onToast]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

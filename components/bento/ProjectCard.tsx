@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef } from "react";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { Language, PortfolioCase } from "@/data/translations";
 import { BentoCard } from "./BentoCard";
@@ -22,17 +24,31 @@ export function ProjectCard({
   id,
 }: ProjectCardProps) {
   const isHorizontal = layout === "horizontal";
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ["start end", "end start"],
+  });
+  const rawParallaxY = useTransform(scrollYProgress, [0, 1], [16, -16]);
+  const parallaxY = useSpring(rawParallaxY, {
+    stiffness: 160,
+    damping: 28,
+    mass: 0.5,
+  });
 
   return (
     <BentoCard
       id={id}
       className={`${isHorizontal ? "lg:col-span-4" : "lg:col-span-2"} scroll-mt-6`}
     >
-      <a
+      <motion.a
         href={project.href}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${project.title} — ${openLabel}`}
+        whileTap={{ scale: 0.985 }}
+        transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
         className={`group/card flex h-full flex-col justify-between ${
           isHorizontal ? "lg:grid lg:grid-cols-12 lg:items-end" : ""
         }`}
@@ -85,6 +101,7 @@ export function ProjectCard({
 
         {/* Interactive Mockup Preview Stage */}
         <div
+          ref={stageRef}
           className={`relative overflow-hidden px-5 pt-4 ${
             isHorizontal
               ? "lg:col-span-6 lg:px-7 lg:pt-7"
@@ -92,7 +109,9 @@ export function ProjectCard({
           }`}
         >
           <div className="transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/card:-translate-y-2.5 group-hover/card:scale-[1.015]">
-            <ProjectMockup id={project.id} />
+            <motion.div style={{ y: parallaxY }} className="will-change-transform">
+              <ProjectMockup id={project.id} />
+            </motion.div>
           </div>
 
           {/* Recessed craft pill footer (rauno.me/craft touch) */}
@@ -103,7 +122,7 @@ export function ProjectCard({
             </span>
           </div>
         </div>
-      </a>
+      </motion.a>
     </BentoCard>
   );
 }

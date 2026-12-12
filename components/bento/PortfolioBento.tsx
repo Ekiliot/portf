@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { buildTelegramUrl } from "@/data/config";
 import { Language, translations } from "@/data/translations";
@@ -11,7 +11,7 @@ import { MetaControlsCard } from "./MetaControlsCard";
 import { ProjectCard } from "./ProjectCard";
 import { PricingCard } from "./PricingCard";
 import { ProcessCard } from "./ProcessCard";
-import { ScrollMinimap } from "./ScrollMinimap";
+import { IslandToast, ScrollMinimap } from "./ScrollMinimap";
 import { CommandPalette } from "./CommandPalette";
 import { CustomCursor } from "./CustomCursor";
 import { SmoothScroll } from "./SmoothScroll";
@@ -21,6 +21,59 @@ export function PortfolioBento() {
   const [lang, setLang] = useState<Language>("ru");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [toast, setToast] = useState<IslandToast | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const triggerToast = useCallback(
+    (message: string, accent: "green" | "neutral" = "neutral") => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+      setToast({ id: Date.now(), message, accent });
+      toastTimerRef.current = setTimeout(() => {
+        setToast(null);
+        toastTimerRef.current = null;
+      }, 1700);
+    },
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleLangChange = useCallback(
+    (nextLang: Language) => {
+      if (nextLang === lang) return;
+      setLang(nextLang);
+      triggerToast(
+        nextLang === "ru" ? "Язык: Русский" : "Limbă: Română",
+        "neutral"
+      );
+    },
+    [lang, triggerToast]
+  );
+
+  const handleSoundChange = useCallback(
+    (next: boolean) => {
+      setSoundEnabled(next);
+      triggerToast(
+        lang === "ru"
+          ? next
+            ? "Звук вкл"
+            : "Звук выкл"
+          : next
+            ? "Sunet pornit"
+            : "Sunet oprit",
+        "neutral"
+      );
+    },
+    [lang, triggerToast]
+  );
 
   const t = translations[lang];
   const [case1, case2, case3] = t.cases.items;
@@ -86,7 +139,7 @@ export function PortfolioBento() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:py-10">
-        <ScrollMinimap lang={lang} soundEnabled={soundEnabled} />
+        <ScrollMinimap lang={lang} soundEnabled={soundEnabled} toast={toast} />
 
         <motion.main
           variants={bentoContainerVariants}
@@ -95,13 +148,18 @@ export function PortfolioBento() {
           className="grid grid-cols-1 gap-3.5 lg:grid-cols-4"
         >
           {/* Row 1: Hero (3 cols) + Language / Clock / Contacts / ⌘K (1 col) */}
-          <HeroCard hero={t.hero} lang={lang} soundEnabled={soundEnabled} />
+          <HeroCard
+            hero={t.hero}
+            lang={lang}
+            soundEnabled={soundEnabled}
+            onToast={triggerToast}
+          />
           <MetaControlsCard
             lang={lang}
-            setLang={setLang}
+            setLang={handleLangChange}
             meta={t.meta}
             soundEnabled={soundEnabled}
-            setSoundEnabled={setSoundEnabled}
+            setSoundEnabled={handleSoundChange}
             onOpenCommand={() => setCommandOpen(true)}
           />
 
@@ -157,9 +215,10 @@ export function PortfolioBento() {
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
         lang={lang}
-        setLang={setLang}
+        setLang={handleLangChange}
         soundEnabled={soundEnabled}
-        setSoundEnabled={setSoundEnabled}
+        setSoundEnabled={handleSoundChange}
+        onToast={triggerToast}
       />
     </div>
   );
