@@ -66,11 +66,14 @@ function AnimatedTotal({ value, direction }: { value: number; direction: 1 | -1 
 
 export function PricingCard({ pricing, lang, soundEnabled }: PricingCardProps) {
   const [tierId, setTierId] = useState(pricing.items[0].id);
-  const [addonIds, setAddonIds] = useState<string[]>([]);
+  const [selectedByTier, setSelectedByTier] = useState<
+    Record<string, string[]>
+  >({});
   const [direction, setDirection] = useState<1 | -1>(1);
 
   const tier = pricing.items.find((t) => t.id === tierId) ?? pricing.items[0];
-  const selectedAddons = pricing.addons.filter((a) => addonIds.includes(a.id));
+  const addonIds = selectedByTier[tier.id] ?? [];
+  const selectedAddons = tier.addons.filter((a) => addonIds.includes(a.id));
   const total =
     tier.amount + selectedAddons.reduce((sum, a) => sum + a.amount, 0);
 
@@ -87,7 +90,15 @@ export function PricingCard({ pricing, lang, soundEnabled }: PricingCardProps) {
   const selectTier = (id: string) => {
     if (id === tierId) return;
     const next = pricing.items.find((t) => t.id === id);
-    if (next) setDirection(next.amount > tier.amount ? 1 : -1);
+    if (next) {
+      const nextAddonIds = selectedByTier[next.id] ?? [];
+      const nextTotal =
+        next.amount +
+        next.addons
+          .filter((a) => nextAddonIds.includes(a.id))
+          .reduce((sum, a) => sum + a.amount, 0);
+      setDirection(nextTotal >= total ? 1 : -1);
+    }
     playTick(soundEnabled);
     setTierId(id);
   };
@@ -96,9 +107,13 @@ export function PricingCard({ pricing, lang, soundEnabled }: PricingCardProps) {
     const isOn = addonIds.includes(id);
     setDirection(isOn ? -1 : 1);
     playTick(soundEnabled);
-    setAddonIds((prev) =>
-      isOn ? prev.filter((x) => x !== id) : [...prev, id]
-    );
+    setSelectedByTier((prev) => {
+      const current = prev[tier.id] ?? [];
+      return {
+        ...prev,
+        [tier.id]: isOn ? current.filter((x) => x !== id) : [...current, id],
+      };
+    });
   };
 
   return (
@@ -162,67 +177,81 @@ export function PricingCard({ pricing, lang, soundEnabled }: PricingCardProps) {
           })}
         </div>
 
-        {/* Add-ons: tactile toggle chips */}
+        {/* Add-ons: dynamic per-tier tactile toggle chips with smooth blur-morph transition */}
         <SwapText
           swapKey={`addons-${lang}`}
           className="mt-5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#71717A]"
         >
           {pricing.addonsLabel}
         </SwapText>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {pricing.addons.map((addon) => {
-            const on = addonIds.includes(addon.id);
-            return (
-              <motion.button
-                key={addon.id}
-                type="button"
-                role="switch"
-                aria-checked={on}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => toggleAddon(addon.id)}
-                className={`group/chip relative flex min-h-[60px] cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-colors duration-300 ${
-                  on
-                    ? "border-white/[0.28] bg-white/[0.07]"
-                    : "border-white/[0.07] bg-white/[0.02] hover:border-white/[0.16]"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <SwapBlock swapKey={`${addon.id}-${lang}`} className="min-w-0 flex-1">
-                    <span
-                      className={`block text-[12.5px] font-medium leading-snug transition-colors duration-300 ${
-                        on ? "text-white" : "text-[#A1A1AA]"
-                      }`}
-                    >
-                      {addon.name}
-                    </span>
-                  </SwapBlock>
-                  <span
-                    className={`mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-all duration-300 ${
+        <div className="relative mt-2 min-h-[128px]">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div
+              key={tier.id}
+              initial={{ opacity: 0, filter: "blur(4px)", y: 5 }}
+              animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+              exit={{ opacity: 0, filter: "blur(4px)", y: -5 }}
+              transition={{ duration: 0.34, ease: EASE }}
+              className="grid grid-cols-2 gap-2"
+            >
+              {tier.addons.map((addon) => {
+                const on = addonIds.includes(addon.id);
+                return (
+                  <motion.button
+                    key={addon.id}
+                    type="button"
+                    role="switch"
+                    aria-checked={on}
+                    whileTap={{ scale: 0.97 }}
+                    onClick={() => toggleAddon(addon.id)}
+                    className={`group/chip relative flex min-h-[60px] cursor-pointer flex-col justify-between rounded-2xl border p-3 text-left transition-colors duration-300 ${
                       on
-                        ? "border-white bg-white text-[#050505]"
-                        : "border-white/[0.2] bg-transparent text-transparent"
+                        ? "border-white/[0.28] bg-white/[0.07]"
+                        : "border-white/[0.07] bg-white/[0.02] hover:border-white/[0.16]"
                     }`}
                   >
-                    <motion.span
-                      initial={false}
-                      animate={{ scale: on ? 1 : 0.4, opacity: on ? 1 : 0 }}
-                      transition={{ duration: 0.25, ease: EASE }}
-                      className="flex"
+                    <div className="flex items-start justify-between gap-2">
+                      <SwapBlock
+                        swapKey={`${tier.id}-${addon.id}-${lang}`}
+                        className="min-w-0 flex-1"
+                      >
+                        <span
+                          className={`block text-[12.5px] font-medium leading-snug transition-colors duration-300 ${
+                            on ? "text-white" : "text-[#A1A1AA]"
+                          }`}
+                        >
+                          {addon.name}
+                        </span>
+                      </SwapBlock>
+                      <span
+                        className={`mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-[5px] border transition-all duration-300 ${
+                          on
+                            ? "border-white bg-white text-[#050505]"
+                            : "border-white/[0.2] bg-transparent text-transparent"
+                        }`}
+                      >
+                        <motion.span
+                          initial={false}
+                          animate={{ scale: on ? 1 : 0.4, opacity: on ? 1 : 0 }}
+                          transition={{ duration: 0.25, ease: EASE }}
+                          className="flex"
+                        >
+                          <Check strokeWidth={3} className="h-2.5 w-2.5" />
+                        </motion.span>
+                      </span>
+                    </div>
+                    <span
+                      className={`mt-1.5 font-mono text-[11px] transition-colors duration-300 ${
+                        on ? "text-[#EDEDED]/85" : "text-[#71717A]"
+                      }`}
                     >
-                      <Check strokeWidth={3} className="h-2.5 w-2.5" />
-                    </motion.span>
-                  </span>
-                </div>
-                <span
-                  className={`mt-1.5 font-mono text-[11px] transition-colors duration-300 ${
-                    on ? "text-[#EDEDED]/85" : "text-[#71717A]"
-                  }`}
-                >
-                  +{formatMdl(addon.amount)} MDL
-                </span>
-              </motion.button>
-            );
-          })}
+                      +{formatMdl(addon.amount)} MDL
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         {/* Total + CTA */}

@@ -17,6 +17,12 @@ export interface PortfolioCase {
   };
 }
 
+export interface PricingAddon {
+  id: string;
+  name: string;
+  amount: number;
+}
+
 export interface PricingTier {
   id: string;
   name: string;
@@ -24,12 +30,7 @@ export interface PricingTier {
   amount: number;
   price: string;
   telegramText: string;
-}
-
-export interface PricingAddon {
-  id: string;
-  name: string;
-  amount: number;
+  addons: PricingAddon[];
 }
 
 export interface ProcessStep {
@@ -81,7 +82,6 @@ export interface PortfolioTranslations {
     messageIntro: string;
     messageEstimate: string;
     items: PricingTier[];
-    addons: PricingAddon[];
   };
   process: {
     title: string;
@@ -207,12 +207,6 @@ export const translations: Record<Language, PortfolioTranslations> = {
       sendCta: "Обсудить в Telegram",
       messageIntro: "Привет! Хочу сайт:",
       messageEstimate: "Ориентир по калькулятору:",
-      addons: [
-        { id: "gallery", name: "Галерея работ", amount: 300 },
-        { id: "reviews", name: "Блок отзывов", amount: 200 },
-        { id: "domain", name: "Домен и настройка", amount: 400 },
-        { id: "rush", name: "Срочно за 48 ч", amount: 500 },
-      ],
       items: [
         {
           id: "taplink-card",
@@ -222,6 +216,12 @@ export const translations: Record<Language, PortfolioTranslations> = {
           price: "от 1 000 MDL",
           telegramText:
             "Привет! Интересует формат «Сайт-визитка (вместо Taplink)» (от 1 000 MDL).",
+          addons: [
+            { id: "gallery", name: "Галерея работ", amount: 300 },
+            { id: "booking", name: "Запись в WhatsApp", amount: 200 },
+            { id: "bilingual", name: "Второй язык RU / RO", amount: 300 },
+            { id: "domain", name: "Домен и настройка", amount: 400 },
+          ],
         },
         {
           id: "service-landing",
@@ -231,6 +231,12 @@ export const translations: Record<Language, PortfolioTranslations> = {
           price: "от 2 000 MDL",
           telegramText:
             "Привет! Интересует формат «Лендинг под услугу (RU/RO)» (от 2 000 MDL).",
+          addons: [
+            { id: "reviews", name: "Отзывы и кейсы", amount: 300 },
+            { id: "lead-form", name: "Заявки в Telegram", amount: 350 },
+            { id: "seo", name: "SEO и аналитика", amount: 300 },
+            { id: "rush", name: "Срочно за 48 ч", amount: 500 },
+          ],
         },
         {
           id: "menu-catalog",
@@ -240,6 +246,12 @@ export const translations: Record<Language, PortfolioTranslations> = {
           price: "от 2 500 MDL",
           telegramText:
             "Привет! Интересует формат «Онлайн-меню» (от 2 500 MDL).",
+          addons: [
+            { id: "modifiers", name: "Объёмы и добавки", amount: 400 },
+            { id: "filters", name: "Фильтры и поиск", amount: 350 },
+            { id: "locations", name: "Карта точек и QR", amount: 250 },
+            { id: "tg-order", name: "Заказ в Telegram", amount: 400 },
+          ],
         },
       ],
     },
@@ -385,12 +397,6 @@ export const translations: Record<Language, PortfolioTranslations> = {
       sendCta: "Discutăm pe Telegram",
       messageIntro: "Salut! Vreau un site:",
       messageEstimate: "Estimare din calculator:",
-      addons: [
-        { id: "gallery", name: "Galerie foto", amount: 300 },
-        { id: "reviews", name: "Bloc recenzii", amount: 200 },
-        { id: "domain", name: "Domeniu și configurare", amount: 400 },
-        { id: "rush", name: "Urgent în 48 h", amount: 500 },
-      ],
       items: [
         {
           id: "taplink-card",
@@ -400,6 +406,12 @@ export const translations: Record<Language, PortfolioTranslations> = {
           price: "de la 1 000 MDL",
           telegramText:
             "Salut! Mă interesează formatul «Site-vizită (Taplink)» (de la 1 000 MDL).",
+          addons: [
+            { id: "gallery", name: "Galerie lucrări", amount: 300 },
+            { id: "booking", name: "Programare WhatsApp", amount: 200 },
+            { id: "bilingual", name: "A doua limbă RU / RO", amount: 300 },
+            { id: "domain", name: "Domeniu și setare", amount: 400 },
+          ],
         },
         {
           id: "service-landing",
@@ -409,6 +421,12 @@ export const translations: Record<Language, PortfolioTranslations> = {
           price: "de la 2 000 MDL",
           telegramText:
             "Salut! Mă interesează formatul «Landing servicii (RU/RO)» (de la 2 000 MDL).",
+          addons: [
+            { id: "reviews", name: "Recenzii și cazuri", amount: 300 },
+            { id: "lead-form", name: "Cereri în Telegram", amount: 350 },
+            { id: "seo", name: "SEO și analiză", amount: 300 },
+            { id: "rush", name: "Urgent în 48 h", amount: 500 },
+          ],
         },
         {
           id: "menu-catalog",
@@ -418,6 +436,12 @@ export const translations: Record<Language, PortfolioTranslations> = {
           price: "de la 2 500 MDL",
           telegramText:
             "Salut! Mă interesează formatul «Meniu online» (de la 2 500 MDL).",
+          addons: [
+            { id: "modifiers", name: "Volume și extra-uri", amount: 400 },
+            { id: "filters", name: "Filtre și căutare", amount: 350 },
+            { id: "locations", name: "Hartă locații și QR", amount: 250 },
+            { id: "tg-order", name: "Comandă în Telegram", amount: 400 },
+          ],
         },
       ],
     },
