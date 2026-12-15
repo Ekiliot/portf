@@ -131,7 +131,7 @@ export function CaseSheet({
                     {project.title}
                   </h2>
                   <SwapBlock swapKey={`sheet-sub-${lang}`} className="mt-0.5">
-                    <p className="text-[13.5px] text-[#71717A]">
+                    <p className="text-[14px] text-[#A1A1AA]">
                       {project.subtitle}
                     </p>
                   </SwapBlock>
@@ -169,7 +169,7 @@ export function CaseSheet({
                     transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
                     className="overflow-hidden rounded-b-[30px] [&>div]:rounded-b-[30px] [&>div]:border-b-[5px]"
                   >
-                    <ProjectMockup id={project.id} />
+                    <ProjectMockup id={project.id} size="sheet" />
                   </motion.div>
                 </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { SITE_CONFIG } from "@/data/config";
 
 const ROLL_EASE = [0.4, 0, 0.2, 1] as const;
@@ -56,8 +56,19 @@ function RollingDigit({ value }: { value: string }) {
 
 export function LiveClock() {
   const [time, setTime] = useState<TimeParts | null>(null);
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (prefersReducedMotion) {
+      const update = () => setTime(getChisinauParts(new Date()));
+      const initial = setTimeout(update, 0);
+      const interval = setInterval(update, 1000);
+      return () => {
+        clearTimeout(initial);
+        clearInterval(interval);
+      };
+    }
+
     let rafId = 0;
     let lastUpdate = 0;
 
@@ -72,7 +83,7 @@ export function LiveClock() {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, []);
+  }, [prefersReducedMotion]);
 
   const h = time?.h ?? "--";
   const m = time?.m ?? "--";
@@ -92,9 +103,11 @@ export function LiveClock() {
       <span className="mx-[1px] text-[#71717A]/70">:</span>
       <RollingDigit value={s[0]} />
       <RollingDigit value={s[1]} />
-      <span className="ml-0.5 text-[10px] font-normal tracking-normal text-[#71717A] sm:ml-1 sm:text-[11px] lg:text-[12px]">
-        .{cs}
-      </span>
+      {!prefersReducedMotion && (
+        <span className="ml-0.5 text-[10px] font-normal tracking-normal text-[#71717A] sm:ml-1 sm:text-[11px] lg:text-[12px]">
+          .{cs}
+        </span>
+      )}
     </div>
   );
 }

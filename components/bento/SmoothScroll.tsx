@@ -6,6 +6,13 @@ import { setLenis } from "@/lib/lenis";
 
 export function SmoothScroll() {
   useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
     const lenis = new Lenis({
       lerp: 0.085,
       smoothWheel: true,

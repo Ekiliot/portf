@@ -64,7 +64,7 @@ export function MobileDock({
               className="inline-flex cursor-pointer items-center gap-2 py-1 pr-1.5 font-mono text-[11.5px] text-[#EDEDED]/90 active:scale-[0.97]"
             >
               <span className="relative flex h-2 w-2 shrink-0">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22C55E] opacity-50" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22C55E] opacity-50 motion-reduce:hidden" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[#22C55E]" />
               </span>
               <span>@{SITE_CONFIG.telegramUsername}</span>

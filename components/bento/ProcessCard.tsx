@@ -29,7 +29,7 @@ export function ProcessCard({
           <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#EDEDED]">
             {process.title}
           </h2>
-          <p className="mt-1 text-[13px] text-[#71717A]">{process.subtitle}</p>
+          <p className="mt-1 text-[13.5px] text-[#A1A1AA]">{process.subtitle}</p>
         </SwapBlock>
 
         <SwapText
@@ -94,7 +94,7 @@ export function ProcessCard({
                       swapKey={`step-detail-${step.num}-${lang}`}
                       className="mt-1"
                     >
-                      <p className="text-[12.5px] leading-relaxed text-[#71717A]">
+                      <p className="text-[13px] leading-relaxed text-[#A1A1AA]">
                         {step.detail}
                       </p>
                     </SwapBlock>

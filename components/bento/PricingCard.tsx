@@ -123,7 +123,7 @@ export function PricingCard({ pricing, lang, soundEnabled }: PricingCardProps) {
           <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-[#EDEDED]">
             {pricing.title}
           </h2>
-          <p className="mt-1 text-[13px] text-[#71717A]">{pricing.hint}</p>
+          <p className="mt-1 text-[13.5px] text-[#A1A1AA]">{pricing.hint}</p>
         </SwapBlock>
 
         {/* Base format: segmented control with gliding white pill */}

@@ -1,7 +1,12 @@
 "use client";
 
 import { MouseEvent, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, Check, Copy } from "lucide-react";
 import { buildTelegramUrl, SITE_CONFIG } from "@/data/config";
 import { Language, PortfolioTranslations } from "@/data/translations";
@@ -23,6 +28,7 @@ export function HeroCard({
   onToast,
 }: HeroCardProps) {
   const [copied, setCopied] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   // Subtle magnetic pull on the primary CTA
   const magX = useMotionValue(0);
@@ -135,15 +141,17 @@ export function HeroCard({
 
           <div className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 sm:gap-2 sm:px-3">
             <span className="relative flex h-2 w-2 shrink-0">
-              <motion.span
-                animate={{ scale: [1, 2.1], opacity: [0.65, 0] }}
-                transition={{
-                  duration: 2.6,
-                  repeat: Infinity,
-                  ease: "easeOut",
-                }}
-                className="absolute inline-flex h-full w-full rounded-full bg-[#22C55E]"
-              />
+              {!prefersReducedMotion && (
+                <motion.span
+                  animate={{ scale: [1, 2.1], opacity: [0.65, 0] }}
+                  transition={{
+                    duration: 2.6,
+                    repeat: Infinity,
+                    ease: "easeOut",
+                  }}
+                  className="absolute inline-flex h-full w-full rounded-full bg-[#22C55E]"
+                />
+              )}
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#22C55E]" />
             </span>
             <span className="inline-flex sm:hidden">
@@ -175,7 +183,7 @@ export function HeroCard({
                 duration: 0.8,
                 ease: [0.4, 0, 0.2, 1],
               }}
-              className="max-w-2xl text-[31px] font-semibold leading-[1.07] tracking-[-0.038em] text-[#EDEDED] sm:text-[36px] sm:leading-[1.1] sm:tracking-[-0.035em] lg:text-[40px]"
+              className="max-w-2xl text-balance text-[31px] font-semibold leading-[1.06] tracking-[-0.038em] text-[#EDEDED] sm:text-[38px] sm:leading-[1.08] sm:tracking-[-0.036em] lg:text-[44px]"
             >
               {hero.title}
             </motion.h1>
@@ -188,7 +196,7 @@ export function HeroCard({
               delay: 0.12,
               ease: [0.4, 0, 0.2, 1],
             }}
-            className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-[#71717A] sm:mt-3.5 sm:text-[16px]"
+            className="mt-3.5 max-w-lg text-[15px] leading-relaxed text-[#A1A1AA] sm:mt-4 sm:text-[16px]"
           >
             {hero.subtitle}
           </motion.p>

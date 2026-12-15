@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, MotionConfig, useReducedMotion } from "framer-motion";
 import { buildTelegramUrl } from "@/data/config";
 import { Language, translations } from "@/data/translations";
 import { initIOSHaptics } from "@/lib/haptics";
@@ -16,7 +16,6 @@ import { IslandToast, ScrollMinimap } from "./ScrollMinimap";
 import { CommandPalette } from "./CommandPalette";
 import { CustomCursor } from "./CustomCursor";
 import { CaseSheet } from "./CaseSheet";
-import { MobileCasesShowcase } from "./MobileCasesShowcase";
 import { MobileDock } from "./MobileDock";
 import { SmoothScroll } from "./SmoothScroll";
 import { SwapText } from "./Swap";
@@ -27,6 +26,7 @@ export function PortfolioBento() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [openCaseIndex, setOpenCaseIndex] = useState<number | null>(null);
   const closeCase = useCallback(() => setOpenCaseIndex(null), []);
+  const prefersReducedMotion = useReducedMotion();
   const [toast, setToast] = useState<IslandToast | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -108,7 +108,8 @@ export function PortfolioBento() {
   }, [soundEnabled]);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#050505] text-[#EDEDED]">
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen overflow-x-clip bg-[#050505] text-[#EDEDED]">
       <SmoothScroll />
       <CustomCursor />
       {/* Subtle monochrome film grain overlay (removes flat digital plastic feel) */}
@@ -132,16 +133,24 @@ export function PortfolioBento() {
           className="absolute -top-48 left-1/2 h-[540px] w-[780px] -translate-x-1/2"
         >
           <motion.div
-            animate={{
-              opacity: [0.04, 0.068, 0.04],
-              scale: [1, 1.05, 1],
-            }}
-            transition={{
-              duration: 12,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            className="h-full w-full rounded-full bg-white opacity-[0.04] blur-[150px]"
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    opacity: [0.04, 0.068, 0.04],
+                    scale: [1, 1.05, 1],
+                  }
+            }
+            transition={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    duration: 12,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }
+            }
+            className="h-full w-full rounded-full bg-white opacity-[0.045] blur-[150px]"
           />
         </motion.div>
       </div>
@@ -171,48 +180,52 @@ export function PortfolioBento() {
             onOpenCommand={() => setCommandOpen(true)}
           />
 
-          {/* Row 2 & 3: Portfolio Cases (horizontal snap showcase on mobile, 4-col Bento on desktop) */}
-          <MobileCasesShowcase
-            sectionLabel={t.cases.sectionLabel}
-            count={t.cases.items.length}
+          {/* Mobile-only section heading for vertical cases column */}
+          <div className="mt-1 flex items-center gap-2 px-1 lg:hidden">
+            <span className="font-mono text-[11px] text-[#71717A]">02</span>
+            <SwapText
+              swapKey={`cases-label-${lang}`}
+              className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#A1A1AA]"
+            >
+              {t.cases.sectionLabel}
+            </SwapText>
+          </div>
+
+          {/* Row 2 & 3: Aura Nails featured full-width on top, Roast & Go + Luxe Gift Box side-by-side below (single column on mobile) */}
+          <ProjectCard
+            id="work"
+            project={case1}
+            openLabel={t.cases.openLabel}
+            detailsLabel={t.cases.detailsLabel}
             lang={lang}
-            soundEnabled={soundEnabled}
-          >
-            <ProjectCard
-              id="work"
-              project={case1}
-              openLabel={t.cases.openLabel}
-              detailsLabel={t.cases.detailsLabel}
-              lang={lang}
-              layout="vertical"
-              onOpen={() => {
-                playTick(soundEnabled);
-                setOpenCaseIndex(0);
-              }}
-            />
-            <ProjectCard
-              project={case2}
-              openLabel={t.cases.openLabel}
-              detailsLabel={t.cases.detailsLabel}
-              lang={lang}
-              layout="vertical"
-              onOpen={() => {
-                playTick(soundEnabled);
-                setOpenCaseIndex(1);
-              }}
-            />
-            <ProjectCard
-              project={case3}
-              openLabel={t.cases.openLabel}
-              detailsLabel={t.cases.detailsLabel}
-              lang={lang}
-              layout="horizontal"
-              onOpen={() => {
-                playTick(soundEnabled);
-                setOpenCaseIndex(2);
-              }}
-            />
-          </MobileCasesShowcase>
+            layout="horizontal"
+            onOpen={() => {
+              playTick(soundEnabled);
+              setOpenCaseIndex(0);
+            }}
+          />
+          <ProjectCard
+            project={case2}
+            openLabel={t.cases.openLabel}
+            detailsLabel={t.cases.detailsLabel}
+            lang={lang}
+            layout="vertical"
+            onOpen={() => {
+              playTick(soundEnabled);
+              setOpenCaseIndex(1);
+            }}
+          />
+          <ProjectCard
+            project={case3}
+            openLabel={t.cases.openLabel}
+            detailsLabel={t.cases.detailsLabel}
+            lang={lang}
+            layout="vertical"
+            onOpen={() => {
+              playTick(soundEnabled);
+              setOpenCaseIndex(2);
+            }}
+          />
 
           {/* Row 4: Pricing (2 cols) + Process (2 cols) */}
           <PricingCard
@@ -276,6 +289,7 @@ export function PortfolioBento() {
         setSoundEnabled={handleSoundChange}
         onToast={triggerToast}
       />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

@@ -38,6 +38,12 @@ export function BentoCard({ children, className = "", id }: BentoCardProps) {
   const mouseY = useMotionValue(-400);
 
   function handleMouseMove(e: MouseEvent<HTMLDivElement>) {
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
     const { left, top } = e.currentTarget.getBoundingClientRect();
     mouseX.set(e.clientX - left);
     mouseY.set(e.clientY - top);
@@ -70,7 +76,7 @@ export function BentoCard({ children, className = "", id }: BentoCardProps) {
           maskComposite: "exclude",
           WebkitMaskComposite: "xor",
         }}
-        className="pointer-events-none absolute -inset-px rounded-3xl p-px opacity-0 transition-opacity duration-300 group-hover/bento:opacity-100"
+        className="pointer-events-none absolute -inset-px hidden rounded-3xl p-px opacity-0 transition-opacity duration-300 group-hover/bento:opacity-100 [@media(hover:hover)]:block"
       />
 
       {/* Subtle top edge sheen */}
@@ -83,7 +89,7 @@ export function BentoCard({ children, className = "", id }: BentoCardProps) {
       <motion.div
         aria-hidden="true"
         style={{ background: surfaceSpotlight }}
-        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/bento:opacity-100"
+        className="pointer-events-none absolute inset-0 hidden opacity-0 transition-opacity duration-300 group-hover/bento:opacity-100 [@media(hover:hover)]:block"
       />
 
       <div className="relative z-10 h-full">{children}</div>
