@@ -218,7 +218,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Привет! Интересует формат «Сайт-визитка (вместо Taplink)» (от 1 000 MDL).",
           addons: [
             { id: "gallery", name: "Галерея работ", amount: 300 },
-            { id: "booking", name: "Запись в WhatsApp", amount: 200 },
+            { id: "booking", name: "Быстрая запись", amount: 200 },
             { id: "bilingual", name: "Второй язык RU / RO", amount: 300 },
             { id: "domain", name: "Домен и настройка", amount: 400 },
           ],
@@ -233,7 +233,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Привет! Интересует формат «Лендинг под услугу (RU/RO)» (от 2 000 MDL).",
           addons: [
             { id: "reviews", name: "Отзывы и кейсы", amount: 300 },
-            { id: "lead-form", name: "Заявки в Telegram", amount: 350 },
+            { id: "lead-form", name: "Форма заявки", amount: 350 },
             { id: "seo", name: "SEO и аналитика", amount: 300 },
             { id: "rush", name: "Срочно за 48 ч", amount: 500 },
           ],
@@ -250,7 +250,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
             { id: "modifiers", name: "Объёмы и добавки", amount: 400 },
             { id: "filters", name: "Фильтры и поиск", amount: 350 },
             { id: "locations", name: "Карта точек и QR", amount: 250 },
-            { id: "tg-order", name: "Заказ в Telegram", amount: 400 },
+            { id: "tg-order", name: "Быстрый заказ", amount: 400 },
           ],
         },
       ],
@@ -408,7 +408,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Salut! Mă interesează formatul «Site-vizită (Taplink)» (de la 1 000 MDL).",
           addons: [
             { id: "gallery", name: "Galerie lucrări", amount: 300 },
-            { id: "booking", name: "Programare WhatsApp", amount: 200 },
+            { id: "booking", name: "Programare rapidă", amount: 200 },
             { id: "bilingual", name: "A doua limbă RU / RO", amount: 300 },
             { id: "domain", name: "Domeniu și setare", amount: 400 },
           ],
@@ -423,7 +423,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Salut! Mă interesează formatul «Landing servicii (RU/RO)» (de la 2 000 MDL).",
           addons: [
             { id: "reviews", name: "Recenzii și cazuri", amount: 300 },
-            { id: "lead-form", name: "Cereri în Telegram", amount: 350 },
+            { id: "lead-form", name: "Formular de cerere", amount: 350 },
             { id: "seo", name: "SEO și analiză", amount: 300 },
             { id: "rush", name: "Urgent în 48 h", amount: 500 },
           ],
@@ -440,7 +440,7 @@ export const translations: Record<Language, PortfolioTranslations> = {
             { id: "modifiers", name: "Volume și extra-uri", amount: 400 },
             { id: "filters", name: "Filtre și căutare", amount: 350 },
             { id: "locations", name: "Hartă locații și QR", amount: 250 },
-            { id: "tg-order", name: "Comandă în Telegram", amount: 400 },
+            { id: "tg-order", name: "Comandă rapidă", amount: 400 },
           ],
         },
       ],
