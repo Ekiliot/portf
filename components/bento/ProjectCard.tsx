@@ -138,15 +138,25 @@ export function ProjectCard({
             </SwapBlock>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-1">
-            {project.tags.map((tag, tagIndex) => (
-              <span
-                key={tagIndex}
-                className="whitespace-nowrap rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-[#A1A1AA] transition-colors duration-300 group-hover/card:border-white/[0.14] group-hover/card:text-[#EDEDED]/90"
-              >
-                <SwapText swapKey={`${lang}-${tag}`}>{tag}</SwapText>
-              </span>
-            ))}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {project.tags.map((tag, tagIndex) => (
+                <span
+                  key={tagIndex}
+                  className="whitespace-nowrap rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-[#A1A1AA] transition-colors duration-300 group-hover/card:border-white/[0.14] group-hover/card:text-[#EDEDED]/90"
+                >
+                  <SwapText swapKey={`${lang}-${tag}`}>{tag}</SwapText>
+                </span>
+              ))}
+            </div>
+
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-[#EDEDED]/90 transition-all duration-300 group-hover/card:border-white/[0.22] group-hover/card:bg-white/[0.07] group-hover/card:text-white">
+              <SwapText swapKey={`details-${lang}`}>{detailsLabel}</SwapText>
+              <ArrowUpRight
+                strokeWidth={1.5}
+                className="h-3 w-3 transition-transform duration-200 group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5"
+              />
+            </span>
           </div>
         </div>
 
@@ -175,16 +185,6 @@ export function ProjectCard({
                 size={isHorizontal ? "featured" : "compact"}
               />
             </motion.div>
-          </div>
-
-          {/* Recessed craft pill footer: always visible so action is obvious without hover */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-3.5 flex justify-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-[#0E0E10]/85 px-3.5 py-1.5 font-mono text-[11px] text-[#EDEDED]/95 shadow-lg backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/card:border-white/[0.24] group-hover/card:bg-[#141417]/95 group-hover/card:text-white">
-              <span>
-                <SwapText swapKey={`details-${lang}`}>{detailsLabel}</SwapText>
-              </span>
-              <ArrowUpRight strokeWidth={1.5} className="h-3 w-3" />
-            </span>
           </div>
         </div>
       </motion.div>

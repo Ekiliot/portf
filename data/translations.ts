@@ -218,9 +218,9 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Привет! Интересует формат «Сайт-визитка (вместо Taplink)» (от 1 000 MDL).",
           addons: [
             { id: "gallery", name: "Галерея работ", amount: 300 },
-            { id: "booking", name: "Быстрая запись", amount: 200 },
-            { id: "bilingual", name: "Второй язык RU / RO", amount: 300 },
-            { id: "domain", name: "Домен и настройка", amount: 400 },
+            { id: "booking", name: "Прайс с записью", amount: 250 },
+            { id: "reviews", name: "Блок отзывов", amount: 200 },
+            { id: "domain", name: "Подключение домена", amount: 350 },
           ],
         },
         {
@@ -234,8 +234,8 @@ export const translations: Record<Language, PortfolioTranslations> = {
           addons: [
             { id: "reviews", name: "Отзывы и кейсы", amount: 300 },
             { id: "lead-form", name: "Форма заявки", amount: 350 },
-            { id: "seo", name: "SEO и аналитика", amount: 300 },
-            { id: "rush", name: "Срочно за 48 ч", amount: 500 },
+            { id: "analytics", name: "Аналитика заявок", amount: 300 },
+            { id: "domain", name: "Подключение домена", amount: 350 },
           ],
         },
         {
@@ -249,8 +249,8 @@ export const translations: Record<Language, PortfolioTranslations> = {
           addons: [
             { id: "modifiers", name: "Объёмы и добавки", amount: 400 },
             { id: "filters", name: "Фильтры и поиск", amount: 350 },
-            { id: "locations", name: "Карта точек и QR", amount: 250 },
-            { id: "tg-order", name: "Быстрый заказ", amount: 400 },
+            { id: "locations", name: "Сеть точек + QR", amount: 300 },
+            { id: "quick-order", name: "Заказ с корзиной", amount: 450 },
           ],
         },
       ],
@@ -408,9 +408,9 @@ export const translations: Record<Language, PortfolioTranslations> = {
             "Salut! Mă interesează formatul «Site-vizită (Taplink)» (de la 1 000 MDL).",
           addons: [
             { id: "gallery", name: "Galerie lucrări", amount: 300 },
-            { id: "booking", name: "Programare rapidă", amount: 200 },
-            { id: "bilingual", name: "A doua limbă RU / RO", amount: 300 },
-            { id: "domain", name: "Domeniu și setare", amount: 400 },
+            { id: "booking", name: "Prețuri cu programare", amount: 250 },
+            { id: "reviews", name: "Bloc recenzii", amount: 200 },
+            { id: "domain", name: "Conectare domeniu", amount: 350 },
           ],
         },
         {
@@ -424,8 +424,8 @@ export const translations: Record<Language, PortfolioTranslations> = {
           addons: [
             { id: "reviews", name: "Recenzii și cazuri", amount: 300 },
             { id: "lead-form", name: "Formular de cerere", amount: 350 },
-            { id: "seo", name: "SEO și analiză", amount: 300 },
-            { id: "rush", name: "Urgent în 48 h", amount: 500 },
+            { id: "analytics", name: "Analiză cereri", amount: 300 },
+            { id: "domain", name: "Conectare domeniu", amount: 350 },
           ],
         },
         {
@@ -439,8 +439,8 @@ export const translations: Record<Language, PortfolioTranslations> = {
           addons: [
             { id: "modifiers", name: "Volume și extra-uri", amount: 400 },
             { id: "filters", name: "Filtre și căutare", amount: 350 },
-            { id: "locations", name: "Hartă locații și QR", amount: 250 },
-            { id: "tg-order", name: "Comandă rapidă", amount: 400 },
+            { id: "locations", name: "Mai multe locații + QR", amount: 300 },
+            { id: "quick-order", name: "Comandă cu selecție", amount: 450 },
           ],
         },
       ],
