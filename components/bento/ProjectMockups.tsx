@@ -14,35 +14,53 @@ function PhoneFrame({
   bgClass?: string;
   size?: MockupSize;
 }) {
+  const isSheet = size === "sheet";
+
   const frameSize =
     size === "featured"
       ? "w-[268px] sm:w-[292px]"
-      : size === "sheet"
-        ? "w-[238px]"
+      : isSheet
+        ? "w-[244px]"
         : "w-[248px] sm:w-[266px]";
 
   const screenHeight =
     size === "featured"
       ? "h-[355px] sm:h-[385px]"
-      : size === "sheet"
-        ? "h-[335px]"
+      : isSheet
+        ? "h-[488px]"
         : "h-[295px] sm:h-[340px]";
 
   return (
     <div
-      className={`relative mx-auto ${frameSize} overflow-hidden rounded-t-[34px] border-[5px] border-b-0 border-[#232327] bg-[#161619] shadow-[0_28px_70px_-20px_rgba(0,0,0,0.95)] ring-1 ring-white/[0.12]`}
+      className={`relative mx-auto ${frameSize} overflow-hidden bg-[#161619] shadow-[0_28px_70px_-20px_rgba(0,0,0,0.95)] ring-1 ring-white/[0.12] ${
+        isSheet
+          ? "rounded-[40px] border-[6px] border-[#26262B]"
+          : "rounded-t-[34px] border-[5px] border-b-0 border-[#232327]"
+      }`}
     >
       {/* Subtle Dynamic Island notch */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-2 left-1/2 z-20 h-[14px] w-[62px] -translate-x-1/2 rounded-full bg-[#09090B] ring-1 ring-white/[0.06]"
+        className="pointer-events-none absolute top-2.5 left-1/2 z-20 h-[14px] w-[62px] -translate-x-1/2 rounded-full bg-[#09090B] ring-1 ring-white/[0.06]"
       />
 
       {/* Screen viewport */}
       <div
-        className={`relative ${screenHeight} w-full overflow-hidden rounded-t-[28px] pt-5 ${bgClass}`}
+        className={`relative ${screenHeight} w-full overflow-hidden pt-5 ${
+          isSheet ? "rounded-[34px]" : "rounded-t-[28px]"
+        } ${bgClass}`}
       >
         {children}
+
+        {/* Subtle iOS Home Indicator bar on full standalone sheet phone */}
+        {isSheet && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-2 z-20 flex justify-center"
+          >
+            <span className="h-[4px] w-[84px] rounded-full bg-black/25 ring-1 ring-white/25 backdrop-blur-sm" />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -156,18 +156,23 @@ export function CaseSheet({
               data-lenis-prevent
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-white/[0.06] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              <div className="grid gap-6 px-5 py-5 sm:px-7 lg:grid-cols-[260px_1fr] lg:gap-8 lg:py-7">
-                {/* Phone preview (desktop only — mobile already sees it in the card) */}
-                <div className="relative hidden lg:block">
+              <div className="grid gap-6 px-5 py-5 sm:px-7 lg:grid-cols-[268px_1fr] lg:items-center lg:gap-8 lg:py-7">
+                {/* Full-proportion standalone iPhone preview (desktop only — mobile already sees it in the card) */}
+                <div className="relative hidden lg:flex lg:items-center lg:justify-center">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-12 left-1/2 h-48 w-52 -translate-x-1/2 rounded-full bg-white/[0.05] blur-3xl"
+                    className={`pointer-events-none absolute top-1/2 left-1/2 h-64 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl ${
+                      project.id === "aura-nails"
+                        ? "bg-[#D6B2A0]/[0.16]"
+                        : project.id === "roast-and-go"
+                          ? "bg-[#C86D3B]/[0.16]"
+                          : "bg-[#E5C185]/[0.15]"
+                    }`}
                   />
                   <motion.div
                     initial={{ opacity: 0, y: 16 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
-                    className="overflow-hidden rounded-b-[30px] [&>div]:rounded-b-[30px] [&>div]:border-b-[5px]"
                   >
                     <ProjectMockup id={project.id} size="sheet" />
                   </motion.div>
