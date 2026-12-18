@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { buildTelegramUrl, SITE_CONFIG } from "@/data/config";
 import { Language } from "@/data/translations";
 import { playConfirm, playTick } from "@/lib/sound";
+import { LiquidGlass } from "./LiquidGlass";
 import { SwapText } from "./Swap";
 
 interface MobileDockProps {
@@ -57,11 +58,15 @@ export function MobileDock({
           transition={{ duration: 0.42, ease: [0.4, 0, 0.2, 1] }}
           className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 lg:hidden"
         >
-          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#0E0E10]/85 p-1.5 pl-3.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.95)] backdrop-blur-xl">
+          <LiquidGlass
+            variant="pill"
+            className="pointer-events-auto rounded-full"
+            contentClassName="flex items-center gap-2 p-1.5 pl-4"
+          >
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex cursor-pointer items-center gap-2 py-1 pr-1.5 font-mono text-[11.5px] text-[#EDEDED]/90 active:scale-[0.97]"
+              className="inline-flex cursor-pointer items-center gap-2 py-1 pr-1.5 font-mono text-[11.5px] font-medium text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] active:scale-[0.97]"
             >
               <span className="relative flex h-2 w-2 shrink-0">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#22C55E] opacity-50 motion-reduce:hidden" />
@@ -75,14 +80,14 @@ export function MobileDock({
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => playTick(soundEnabled)}
-              className="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-[12.5px] font-medium text-[#050505] transition-transform active:scale-[0.96]"
+              className="inline-flex min-h-[36px] items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 text-[12.5px] font-medium text-[#050505] shadow-[0_2px_10px_rgba(0,0,0,0.35)] transition-transform active:scale-[0.96]"
             >
               <SwapText swapKey={`dock-${lang}`}>
                 {lang === "ru" ? "Написать" : "Scrie"}
               </SwapText>
               <ArrowUpRight strokeWidth={1.75} className="h-3.5 w-3.5" />
             </a>
-          </div>
+          </LiquidGlass>
         </motion.div>
       )}
     </AnimatePresence>
