@@ -149,21 +149,35 @@ export function ScrollMinimap({
       >
         <LiquidGlass
           refraction={1}
-          backdropBlur={3}
-          displacementScale={120}
-          tintColor={toast ? "rgba(255, 255, 255, 0.11)" : "rgba(255, 255, 255, 0.06)"}
+          backdropBlur={14}
+          tintColor={
+            toast
+              ? "linear-gradient(180deg, rgba(26, 26, 30, 0.72) 0%, rgba(10, 10, 12, 0.84) 100%)"
+              : "linear-gradient(180deg, rgba(24, 24, 28, 0.58) 0%, rgba(9, 9, 11, 0.72) 100%)"
+          }
           className={`rounded-full border transition-colors duration-300 ${
             toast
-              ? "border-white/[0.28]"
-              : "border-white/[0.2]"
+              ? "border-white/[0.34]"
+              : "border-white/[0.24]"
           }`}
           style={{
+            backdropFilter: "blur(18px) saturate(200%) brightness(1.08)",
+            WebkitBackdropFilter: "blur(18px) saturate(200%) brightness(1.08)",
             boxShadow: toast
-              ? "inset 0 1px 1px rgba(255,255,255,0.38), inset 0 -1px 1px rgba(255,255,255,0.12), 0 14px 36px -10px rgba(0,0,0,0.85)"
-              : "inset 0 1px 1px rgba(255,255,255,0.3), inset 0 -1px 1px rgba(255,255,255,0.09), 0 10px 30px -12px rgba(0,0,0,0.75)",
+              ? "inset 0 1.5px 1px rgba(255,255,255,0.48), inset 0 -1px 1px rgba(255,255,255,0.16), inset 0 10px 18px -10px rgba(255,255,255,0.22), 0 16px 40px -10px rgba(0,0,0,0.9)"
+              : "inset 0 1.5px 1px rgba(255,255,255,0.42), inset 0 -1px 1px rgba(255,255,255,0.14), inset 0 10px 18px -10px rgba(255,255,255,0.18), 0 12px 32px -10px rgba(0,0,0,0.85)",
           }}
-          contentClassName="flex items-center px-4 py-2"
+          contentClassName="relative flex items-center px-4 py-2"
         >
+          {/* Specular liquid top-rim reflection */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-3 top-[1px] h-[1px] rounded-full bg-gradient-to-r from-transparent via-white/75 to-transparent"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-1 top-0 h-1/2 rounded-t-full bg-gradient-to-b from-white/[0.14] to-transparent"
+          />
         <AnimatePresence mode="popLayout" initial={false}>
           {toast ? (
             <motion.div

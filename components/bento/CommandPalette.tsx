@@ -212,12 +212,14 @@ export function CommandPalette({
           >
             <LiquidGlass
               refraction={0.85}
-              backdropBlur={10}
-              tintColor="rgba(18, 18, 22, 0.58)"
-              className="w-full rounded-2xl border border-white/[0.22]"
+              backdropBlur={16}
+              tintColor="linear-gradient(180deg, rgba(24, 24, 28, 0.78) 0%, rgba(10, 10, 12, 0.88) 100%)"
+              className="w-full rounded-2xl border border-white/[0.24]"
               style={{
+                backdropFilter: "blur(20px) saturate(190%)",
+                WebkitBackdropFilter: "blur(20px) saturate(190%)",
                 boxShadow:
-                  "inset 0 1px 1px rgba(255,255,255,0.32), inset 0 -1px 1px rgba(255,255,255,0.08), 0 32px 90px -20px rgba(0,0,0,0.95)",
+                  "inset 0 1.5px 1px rgba(255,255,255,0.4), inset 0 -1px 1px rgba(255,255,255,0.1), 0 32px 90px -20px rgba(0,0,0,0.95)",
               }}
             >
             {/* Search input */}
