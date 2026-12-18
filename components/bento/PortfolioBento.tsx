@@ -25,6 +25,8 @@ export function PortfolioBento() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [commandOpen, setCommandOpen] = useState(false);
   const [openCaseIndex, setOpenCaseIndex] = useState<number | null>(null);
+  const [activeCaseSlide, setActiveCaseSlide] = useState(0);
+  const casesTrackRef = useRef<HTMLDivElement>(null);
   const closeCase = useCallback(() => setOpenCaseIndex(null), []);
   const prefersReducedMotion = useReducedMotion();
   const [toast, setToast] = useState<IslandToast | null>(null);
@@ -85,6 +87,36 @@ export function PortfolioBento() {
 
   const t = translations[lang];
   const [case1, case2, case3] = t.cases.items;
+
+  const handleCasesScroll = useCallback(() => {
+    const el = casesTrackRef.current;
+    if (!el) return;
+    const firstCard = el.firstElementChild as HTMLElement | null;
+    if (!firstCard) return;
+    const step = firstCard.offsetWidth + 12;
+    if (step <= 0) return;
+    const idx = Math.max(
+      0,
+      Math.min(t.cases.items.length - 1, Math.round(el.scrollLeft / step))
+    );
+    setActiveCaseSlide((prev) => (prev === idx ? prev : idx));
+  }, [t.cases.items.length]);
+
+  const scrollToCaseSlide = useCallback(
+    (idx: number) => {
+      const el = casesTrackRef.current;
+      if (!el) return;
+      const target = el.children[idx] as HTMLElement | undefined;
+      if (!target) return;
+      playTick(soundEnabled);
+      setActiveCaseSlide(idx);
+      el.scrollTo({
+        left: Math.max(0, target.offsetLeft - 16),
+        behavior: "smooth",
+      });
+    },
+    [soundEnabled]
+  );
 
   // Global Cmd+K / Ctrl+K listener (uses e.code so it works on RU, RO, and EN layouts)
   useEffect(() => {
@@ -180,52 +212,134 @@ export function PortfolioBento() {
             onOpenCommand={() => setCommandOpen(true)}
           />
 
-          {/* Mobile-only section heading for vertical cases column */}
-          <div className="mt-1 flex items-center gap-2 px-1 lg:hidden">
-            <span className="font-mono text-[11px] text-[#71717A]">02</span>
-            <SwapText
-              swapKey={`cases-label-${lang}`}
-              className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#A1A1AA]"
-            >
-              {t.cases.sectionLabel}
-            </SwapText>
-          </div>
+          {/* Row 2 & 3: Featured Works — horizontal swipe carousel on mobile, 4-col Bento on desktop */}
+          <section id="work" className="scroll-mt-20 lg:col-span-4">
+            {/* Mobile horizontal swipe carousel */}
+            <div className="lg:hidden">
+              <div className="mt-1 mb-2.5 flex items-center justify-between gap-3 px-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[11px] text-[#71717A]">02</span>
+                  <SwapText
+                    swapKey={`cases-label-${lang}`}
+                    className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#A1A1AA]"
+                  >
+                    {t.cases.sectionLabel}
+                  </SwapText>
+                </div>
 
-          {/* Row 2 & 3: Aura Nails featured full-width on top, Roast & Go + Luxe Gift Box side-by-side below (single column on mobile) */}
-          <ProjectCard
-            id="work"
-            project={case1}
-            openLabel={t.cases.openLabel}
-            detailsLabel={t.cases.detailsLabel}
-            lang={lang}
-            layout="horizontal"
-            onOpen={() => {
-              playTick(soundEnabled);
-              setOpenCaseIndex(0);
-            }}
-          />
-          <ProjectCard
-            project={case2}
-            openLabel={t.cases.openLabel}
-            detailsLabel={t.cases.detailsLabel}
-            lang={lang}
-            layout="vertical"
-            onOpen={() => {
-              playTick(soundEnabled);
-              setOpenCaseIndex(1);
-            }}
-          />
-          <ProjectCard
-            project={case3}
-            openLabel={t.cases.openLabel}
-            detailsLabel={t.cases.detailsLabel}
-            lang={lang}
-            layout="vertical"
-            onOpen={() => {
-              playTick(soundEnabled);
-              setOpenCaseIndex(2);
-            }}
-          />
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className="flex items-center gap-1.5"
+                    role="tablist"
+                    aria-label={t.cases.sectionLabel}
+                  >
+                    {t.cases.items.map((item, idx) => {
+                      const isActive = idx === activeCaseSlide;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          aria-label={item.title}
+                          onClick={() => scrollToCaseSlide(idx)}
+                          className="cursor-pointer py-1 focus:outline-none"
+                        >
+                          <motion.span
+                            animate={{
+                              width: isActive ? 18 : 6,
+                              backgroundColor: isActive
+                                ? "#EDEDED"
+                                : "rgba(255,255,255,0.22)",
+                            }}
+                            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
+                            className="block h-1 rounded-full"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <span className="font-mono text-[11px] tabular-nums text-[#71717A]">
+                    0{activeCaseSlide + 1} / 0{t.cases.items.length}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                ref={casesTrackRef}
+                onScroll={handleCasesScroll}
+                className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {t.cases.items.map((item, idx) => {
+                  const isActive = idx === activeCaseSlide;
+                  return (
+                    <motion.div
+                      key={item.id}
+                      animate={
+                        prefersReducedMotion
+                          ? undefined
+                          : {
+                              scale: isActive ? 1 : 0.965,
+                              opacity: isActive ? 1 : 0.72,
+                            }
+                      }
+                      transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+                      className="w-[86vw] max-w-[360px] shrink-0 snap-center"
+                    >
+                      <ProjectCard
+                        project={item}
+                        openLabel={t.cases.openLabel}
+                        detailsLabel={t.cases.detailsLabel}
+                        lang={lang}
+                        layout="vertical"
+                        onOpen={() => {
+                          playTick(soundEnabled);
+                          setOpenCaseIndex(idx);
+                        }}
+                      />
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Desktop Bento grid: Aura Nails full-width on top, Roast & Go + Luxe Gift Box side-by-side below */}
+            <div className="hidden lg:grid lg:grid-cols-4 lg:gap-3.5">
+              <ProjectCard
+                project={case1}
+                openLabel={t.cases.openLabel}
+                detailsLabel={t.cases.detailsLabel}
+                lang={lang}
+                layout="horizontal"
+                onOpen={() => {
+                  playTick(soundEnabled);
+                  setOpenCaseIndex(0);
+                }}
+              />
+              <ProjectCard
+                project={case2}
+                openLabel={t.cases.openLabel}
+                detailsLabel={t.cases.detailsLabel}
+                lang={lang}
+                layout="vertical"
+                onOpen={() => {
+                  playTick(soundEnabled);
+                  setOpenCaseIndex(1);
+                }}
+              />
+              <ProjectCard
+                project={case3}
+                openLabel={t.cases.openLabel}
+                detailsLabel={t.cases.detailsLabel}
+                lang={lang}
+                layout="vertical"
+                onOpen={() => {
+                  playTick(soundEnabled);
+                  setOpenCaseIndex(2);
+                }}
+              />
+            </div>
+          </section>
 
           {/* Row 4: Pricing (2 cols) + Process (2 cols) */}
           <PricingCard
