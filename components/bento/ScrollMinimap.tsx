@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check } from "lucide-react";
-import { LiquidGlass } from "@creativoma/liquid-glass";
 import { Language } from "@/data/translations";
 import { playTick } from "@/lib/sound";
 import { SwapText } from "./Swap";
@@ -134,7 +133,7 @@ export function ScrollMinimap({
         <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/70 via-[#050505]/20 to-transparent" />
       </div>
 
-      {/* Original vertical-ticks ruler + Dynamic Island toast morph with Liquid Glass */}
+      {/* Original vertical-ticks ruler + Dynamic Island toast morph */}
       <motion.nav
         aria-label="Page sections"
         layout
@@ -145,39 +144,12 @@ export function ScrollMinimap({
           opacity: { duration: 0.75, ease: EASE, delay: 0.28 },
           y: { duration: 0.75, ease: EASE, delay: 0.28 },
         }}
-        className="sticky top-3 z-40 mx-auto mb-5 w-fit rounded-full"
+        className={`sticky top-3 z-40 mx-auto mb-5 flex w-fit items-center overflow-hidden rounded-full border px-4 py-2 backdrop-blur-md transition-colors duration-300 ${
+          toast
+            ? "border-white/[0.16] bg-[#121215]/85 shadow-[0_12px_36px_-12px_rgba(0,0,0,0.85)]"
+            : "border-white/[0.08] bg-[#0E0E10]/55"
+        }`}
       >
-        <LiquidGlass
-          refraction={1}
-          backdropBlur={14}
-          tintColor={
-            toast
-              ? "linear-gradient(180deg, rgba(26, 26, 30, 0.72) 0%, rgba(10, 10, 12, 0.84) 100%)"
-              : "linear-gradient(180deg, rgba(24, 24, 28, 0.58) 0%, rgba(9, 9, 11, 0.72) 100%)"
-          }
-          className={`rounded-full border transition-colors duration-300 ${
-            toast
-              ? "border-white/[0.34]"
-              : "border-white/[0.24]"
-          }`}
-          style={{
-            backdropFilter: "blur(18px) saturate(200%) brightness(1.08)",
-            WebkitBackdropFilter: "blur(18px) saturate(200%) brightness(1.08)",
-            boxShadow: toast
-              ? "inset 0 1.5px 1px rgba(255,255,255,0.48), inset 0 -1px 1px rgba(255,255,255,0.16), inset 0 10px 18px -10px rgba(255,255,255,0.22), 0 16px 40px -10px rgba(0,0,0,0.9)"
-              : "inset 0 1.5px 1px rgba(255,255,255,0.42), inset 0 -1px 1px rgba(255,255,255,0.14), inset 0 10px 18px -10px rgba(255,255,255,0.18), 0 12px 32px -10px rgba(0,0,0,0.85)",
-          }}
-          contentClassName="relative flex items-center px-4 py-2"
-        >
-          {/* Specular liquid top-rim reflection */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-3 top-[1px] h-[1px] rounded-full bg-gradient-to-r from-transparent via-white/75 to-transparent"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-1 top-0 h-1/2 rounded-t-full bg-gradient-to-b from-white/[0.14] to-transparent"
-          />
         <AnimatePresence mode="popLayout" initial={false}>
           {toast ? (
             <motion.div
@@ -299,7 +271,6 @@ export function ScrollMinimap({
             </motion.div>
           )}
         </AnimatePresence>
-        </LiquidGlass>
       </motion.nav>
     </>
   );
