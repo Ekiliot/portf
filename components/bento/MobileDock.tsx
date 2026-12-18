@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import { LiquidGlass } from "@creativoma/liquid-glass";
 import { buildTelegramUrl, SITE_CONFIG } from "@/data/config";
 import { Language } from "@/data/translations";
 import { playConfirm, playTick } from "@/lib/sound";
@@ -57,7 +58,18 @@ export function MobileDock({
           transition={{ duration: 0.42, ease: [0.4, 0, 0.2, 1] }}
           className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4 lg:hidden"
         >
-          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/[0.12] bg-[#0E0E10]/85 p-1.5 pl-3.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.95)] backdrop-blur-xl">
+          <LiquidGlass
+            refraction={1}
+            backdropBlur={4}
+            displacementScale={120}
+            tintColor="rgba(255, 255, 255, 0.08)"
+            className="pointer-events-auto rounded-full border border-white/[0.24]"
+            style={{
+              boxShadow:
+                "inset 0 1px 1px rgba(255,255,255,0.36), inset 0 -1px 1px rgba(255,255,255,0.12), 0 20px 50px -12px rgba(0,0,0,0.92)",
+            }}
+            contentClassName="flex items-center gap-2 p-1.5 pl-3.5"
+          >
             <button
               type="button"
               onClick={handleCopy}
@@ -82,7 +94,7 @@ export function MobileDock({
               </SwapText>
               <ArrowUpRight strokeWidth={1.75} className="h-3.5 w-3.5" />
             </a>
-          </div>
+          </LiquidGlass>
         </motion.div>
       )}
     </AnimatePresence>

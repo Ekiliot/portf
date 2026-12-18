@@ -13,6 +13,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { LiquidGlass } from "@creativoma/liquid-glass";
 import { buildTelegramUrl, SITE_CONFIG } from "@/data/config";
 import { Language } from "@/data/translations";
 import { playConfirm, playTick } from "@/lib/sound";
@@ -207,8 +208,18 @@ export function CommandPalette({
             exit={{ opacity: 0, scale: 0.97, y: -6 }}
             transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0E0E10]/95 shadow-[0_32px_90px_-20px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+            className="w-full max-w-md"
           >
+            <LiquidGlass
+              refraction={0.85}
+              backdropBlur={10}
+              tintColor="rgba(18, 18, 22, 0.58)"
+              className="w-full rounded-2xl border border-white/[0.22]"
+              style={{
+                boxShadow:
+                  "inset 0 1px 1px rgba(255,255,255,0.32), inset 0 -1px 1px rgba(255,255,255,0.08), 0 32px 90px -20px rgba(0,0,0,0.95)",
+              }}
+            >
             {/* Search input */}
             <div className="flex items-center gap-3 border-b border-white/[0.08] px-4 py-3.5">
               <Search strokeWidth={1.5} className="h-4 w-4 text-[#71717A]" />
@@ -267,6 +278,7 @@ export function CommandPalette({
                 </p>
               )}
             </div>
+            </LiquidGlass>
           </motion.div>
         </motion.div>
       )}

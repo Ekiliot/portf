@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check } from "lucide-react";
+import { LiquidGlass } from "@creativoma/liquid-glass";
 import { Language } from "@/data/translations";
 import { playTick } from "@/lib/sound";
 import { SwapText } from "./Swap";
@@ -133,7 +134,7 @@ export function ScrollMinimap({
         <div className="absolute inset-0 bg-gradient-to-b from-[#050505]/70 via-[#050505]/20 to-transparent" />
       </div>
 
-      {/* Original vertical-ticks ruler + Dynamic Island toast morph */}
+      {/* Original vertical-ticks ruler + Dynamic Island toast morph with Liquid Glass */}
       <motion.nav
         aria-label="Page sections"
         layout
@@ -144,12 +145,25 @@ export function ScrollMinimap({
           opacity: { duration: 0.75, ease: EASE, delay: 0.28 },
           y: { duration: 0.75, ease: EASE, delay: 0.28 },
         }}
-        className={`sticky top-3 z-40 mx-auto mb-5 flex w-fit items-center overflow-hidden rounded-full border px-4 py-2 backdrop-blur-md transition-colors duration-300 ${
-          toast
-            ? "border-white/[0.16] bg-[#121215]/85 shadow-[0_12px_36px_-12px_rgba(0,0,0,0.85)]"
-            : "border-white/[0.08] bg-[#0E0E10]/55"
-        }`}
+        className="sticky top-3 z-40 mx-auto mb-5 w-fit rounded-full"
       >
+        <LiquidGlass
+          refraction={1}
+          backdropBlur={3}
+          displacementScale={120}
+          tintColor={toast ? "rgba(255, 255, 255, 0.11)" : "rgba(255, 255, 255, 0.06)"}
+          className={`rounded-full border transition-colors duration-300 ${
+            toast
+              ? "border-white/[0.28]"
+              : "border-white/[0.2]"
+          }`}
+          style={{
+            boxShadow: toast
+              ? "inset 0 1px 1px rgba(255,255,255,0.38), inset 0 -1px 1px rgba(255,255,255,0.12), 0 14px 36px -10px rgba(0,0,0,0.85)"
+              : "inset 0 1px 1px rgba(255,255,255,0.3), inset 0 -1px 1px rgba(255,255,255,0.09), 0 10px 30px -12px rgba(0,0,0,0.75)",
+          }}
+          contentClassName="flex items-center px-4 py-2"
+        >
         <AnimatePresence mode="popLayout" initial={false}>
           {toast ? (
             <motion.div
@@ -271,6 +285,7 @@ export function ScrollMinimap({
             </motion.div>
           )}
         </AnimatePresence>
+        </LiquidGlass>
       </motion.nav>
     </>
   );
